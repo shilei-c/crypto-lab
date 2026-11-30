@@ -141,7 +141,6 @@
         '<td><div class="coin-cell"><i class="coin-dot" style="background:' + (COLORS[r.sym] || '#c7c7cc') + '"></i><b>' + r.sym + '</b></div></td>' +
         '<td class="' + colCls(ret) + '"><b>' + fmtPct(ret) + '</b></td>' +
         '<td class="' + colCls(bh) + '">' + fmtPct(bh) + '</td>' +
-        '<td class="hide-m dim">' + fmtPct(best) + '</td>' +
         '<td class="' + colCls(ex) + '">' + (ex >= 0 ? '+' : '') + (ex * 100).toFixed(0) + 'pp</td>' +
         '<td class="dim">' + tr + '</td>' +
       '</tr>';
@@ -152,7 +151,6 @@
       '<td><b>五币平均</b></td>' +
       '<td class="' + colCls(ast) + '"><b>' + fmtPct(ast) + '</b></td>' +
       '<td class="' + colCls(abh) + '">' + fmtPct(abh) + '</td>' +
-      '<td class="hide-m dim">' + fmtPct(sum.best / n) + '</td>' +
       '<td class="' + colCls(aex) + '">' + (aex >= 0 ? '+' : '') + (aex * 100).toFixed(0) + 'pp</td>' +
       '<td class="dim">' + Math.round(sum.tr / n) + '</td>' +
     '</tr>';
