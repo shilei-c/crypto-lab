@@ -13,9 +13,11 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
-  group: collect
+  group: pages
   cancel-in-progress: false
 
 jobs:
@@ -45,3 +47,22 @@ jobs:
             git commit -m "data: 行情刷新 $(date -u +%Y-%m-%dT%H:%MZ)"
             git push
           fi
+
+  # 用 GITHUB_TOKEN 推的提交不会触发新的工作流，所以这里自己发布一次 Pages
+  publish:
+    needs: collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
