@@ -233,9 +233,10 @@
     }
     var foot = $('#tradeFoot');
     if (foot) {
-      foot.textContent = '本区间共 ' + all.length + ' 笔（买入 ' + buy + ' / 卖出 ' + (all.length - buy) +
-        (all.length > 80 ? '）· 仅列最近 80 笔；' : '）；') +
-        '成交价已含 0.05% 滑点，手续费按单边 0.1% 计，时间为北京时间。';
+      var sellN = all.length - buy, rounds = Math.min(buy, sellN);
+      foot.textContent = '本区间共 ' + all.length + ' 笔成交（买入 ' + buy + ' / 卖出 ' + sellN + '）≈ ' + rounds + ' 次完整回合' +
+        (all.length > 80 ? '，仅列最近 80 笔；' : '；') +
+        '总览「交易次数」按完整回合计（一买一卖算 1 次），成交价含 0.05% 滑点、手续费单边 0.1%，时间为北京时间。';
     }
   }
 
