@@ -134,7 +134,7 @@
       var bh = win && win.bh ? win.bh.ret : 0;
       var best = win && win.best ? win.best.ret : 0;
       var ret = st ? st.ret : 0;
-      var tr = roundsOf(winFills(r.sym, w));
+      var tr = winFills(r.sym, w).length;
       sum.bh += bh; sum.uni += ret; sum.best += best; sum.tr += tr; n++;
       var ex = ret - bh;
       return '<tr data-sym="' + r.sym + '">' +
@@ -199,7 +199,7 @@
     var show = all.slice(-80).reverse();
 
     var note = $('#tradeNote');
-    if (note) note.textContent = '统一策略：' + uniName() + ' · ' + WIN_LABEL[w] + ' · 交易 ' + roundsOf(all) + ' 次';
+    if (note) note.textContent = '统一策略：' + uniName() + ' · ' + WIN_LABEL[w] + ' · 成交 ' + all.length + ' 笔';
 
     if (!show.length) {
       body.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:22px;color:var(--sub)">该区间内没有成交（统一策略在 ' + S.trSym + ' 上没有触发信号）</td></tr>';
@@ -218,11 +218,10 @@
     }
     var foot = $('#tradeFoot');
     if (foot) {
-      var sellN = roundsOf(all);
-      foot.textContent = '本区间交易 ' + sellN + ' 次（与上方总览「交易次数」同口径：一次清仓＝1 次），对应 ' + all.length +
-        ' 笔成交：买入 ' + buy + ' 笔、卖出 ' + sellN + ' 笔' +
-        (all.length > 80 ? '；表格仅列最近 80 笔。' : '。') +
-        '成交价含 0.05% 滑点、手续费单边 0.1%，时间为北京时间。';
+      var sellN = roundsOf(all), buyN = all.length - sellN;
+      foot.textContent = '本区间共 ' + all.length + ' 笔成交（买入 ' + buyN + ' 笔 / 卖出 ' + sellN + ' 笔）' +
+        (all.length > 80 ? '，表格仅列最近 80 笔。' : '。') +
+        '与上方总览「成交笔数」完全同一份数据；成交价含 0.05% 滑点、手续费单边 0.1%，时间为北京时间。';
     }
   }
 
@@ -350,7 +349,7 @@
         '<div class="stat-box"><div class="stat-k">' + WIN_LABEL[S.win] + '收益</div><div class="stat-v ' + colCls(st ? st.ret : 0) + '">' + fmtPct(st ? st.ret : 0) + '</div></div>' +
         '<div class="stat-box"><div class="stat-k">持币不动</div><div class="stat-v ' + colCls(bh ? bh.ret : 0) + '">' + fmtPct(bh ? bh.ret : 0) + '</div></div>' +
         '<div class="stat-box"><div class="stat-k">最大回撤</div><div class="stat-v dim">' + fmtPct(st ? st.mdd : 0) + '</div></div>' +
-        '<div class="stat-box"><div class="stat-k">成交次数</div><div class="stat-v">' + roundsOf(winFills(sym, S.win)) + '</div></div>' +
+        '<div class="stat-box"><div class="stat-k">成交笔数</div><div class="stat-v">' + winFills(sym, S.win).length + '</div></div>' +
         '<div class="stat-box"><div class="stat-k">胜率</div><div class="stat-v">' + (st && st.trades ? Math.round(st.winRate * 100) + '%' : '—') + '</div></div>' +
       '</div>' +
       '<div class="card" style="margin-top:0"><div class="card-head"><h3>分区间表现</h3><span class="muted-note">统一策略 vs 持币不动</span></div>' +
