@@ -3,8 +3,8 @@
    -----------------------------------------------------------
    做的事：
      1. 拉欧易全部现货 ticker（1 个请求），抽取 5 个币，写 data/snapshot.json
-     2. 每小时刷新一次 1H K 线：只取最近 300 根做增量合并，写 data/k/<SYM>.json
-        首次或数据缺失时自动全量回补 12 个月（约 8800 根）
+     2. 每次刷新 4H K 线：只取最近 300 根做增量合并，写 data/k/<SYM>.json
+        首次或数据缺失时自动全量回补 12 个月（约 2200 根）
    运行环境：GitHub Actions（境外网络，可直连 www.okx.com）
    退出码：0 正常；1 失败（Action 会标红，便于发现问题）
    =========================================================== */
@@ -21,8 +21,9 @@ const SYMBOLS = [
   { sym: 'MMT',  inst: 'MMT-USDT'  }
 ];
 
-const TARGET = 8800;          // 12 个月 1H 约 8760 根，留点余量
-const MAXKEEP = 9000;
+const STEP = 4 * 3600 * 1000; // 4 小时一根
+const TARGET = 2200;          // 12 个月 4H 约 2190 根，留点余量
+const MAXKEEP = 2400;
 const FULL = process.argv.includes('--full');
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -86,12 +87,12 @@ function parseRows(list) {
 }
 
 async function recentRows(inst, limit) {
-  const j = await okxJson(`/api/v5/market/candles?instId=${inst}&bar=1H&limit=${limit}`);
+  const j = await okxJson(`/api/v5/market/candles?instId=${inst}&bar=4H&limit=${limit}`);
   return parseRows(j.data);
 }
 
 async function olderRows(inst, afterTs, limit = 100) {
-  const j = await okxJson(`/api/v5/market/history-candles?instId=${inst}&bar=1H&limit=${limit}&after=${afterTs}`);
+  const j = await okxJson(`/api/v5/market/history-candles?instId=${inst}&bar=4H&limit=${limit}&after=${afterTs}`);
   return parseRows(j.data);
 }
 
@@ -107,6 +108,8 @@ async function buildCandles(s) {
   const file = `data/k/${s.sym}.json`;
   const old = await readJson(file);
   let rows = (old && Array.isArray(old.rows)) ? old.rows : [];
+  // 旧版文件是 1H（间隔约 1 小时）：直接丢弃按 4H 重建，避免混周期
+  if (rows.length > 2 && (rows[rows.length - 1][0] - rows[0][0]) / (rows.length - 1) < 0.8 * STEP) rows = [];
   const lastTs = rows.length ? rows[rows.length - 1][0] : 0;
   const stale = !lastTs || (Date.now() - lastTs) > 6 * 3600 * 1000;
   const short = rows.length < TARGET * 0.98;
