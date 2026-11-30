@@ -17,7 +17,7 @@
         <div class="brand-logo">CL</div>
         <div>
           <div class="brand-title">模拟交易实验室</div>
-          <div class="brand-sub">CORE · MERL · STX · BABY · MMT · 20 条规则回测</div>
+          <div class="brand-sub">CORE · MERL · STX · BABY · MMT · 4H · 20 条规则回测</div>
         </div>
       </div>
       <div class="top-actions">
@@ -46,7 +46,7 @@
     <section class="section-head">
       <div>
         <h2>策略收益总览</h2>
-        <p class="section-sub">五币并列 · 20 条规则同数据横评 · 含 0.1% 手续费 + 0.05% 滑点 · 区间收益＝期末权益 ÷ 期初权益 − 1</p>
+        <p class="section-sub">五币并列 · 4 小时 K 线 · 20 条规则同数据横评 · 含 0.1% 手续费 + 0.05% 滑点 · 区间收益＝期末权益 ÷ 期初权益 − 1</p>
       </div>
     </section>
     <div class="segmented" id="winTabs"></div>
@@ -125,8 +125,8 @@
       <div class="card-head"><h3>数据来源与自动采集</h3></div>
       <div class="foot-note" style="border-top:0">
         <p style="margin:0 0 8px">最新一次采集：<b id="dataStamp">—</b></p>
-        <p style="margin:0 0 8px">数据链路：GitHub Actions 每 15 分钟抓取欧易 OKX 现货行情与 1 小时 K 线并存盘，页面直接读云端文件；海外节点另有一套 Cloudflare Worker 边缘采集，互为备份。</p>
-        <p style="margin:0">口径：1 小时 K 线，最长 12 个月；只做多、不加杠杆；信号在 K 线收盘确认、下一根开盘成交。历史回测不代表未来表现，不构成投资建议。</p>
+        <p style="margin:0 0 8px">数据链路：GitHub Actions 每 15 分钟抓取欧易 OKX 现货行情与 1 小时 K 线并存盘，页面读云端文件后统一聚合成 4 小时 K 线；海外节点另有一套 Cloudflare Worker 边缘采集，互为备份。</p>
+        <p style="margin:0">口径：4 小时 K 线（由 1H 逐根合成，与交易所 4H 对齐），最长 12 个月；只做多、不加杠杆；信号在 K 线收盘确认、下一根开盘成交。历史回测不代表未来表现，不构成投资建议。</p>
       </div>
     </section>
 
