@@ -54,18 +54,18 @@
     <section class="card">
       <div class="card-head">
         <h3>持币不动 vs 区间回测</h3>
-        <span class="muted-note">当前区间 · 点币种看详情</span>
+        <span class="muted-note" id="cmpNote">统一策略：—</span>
       </div>
       <div class="table-scroll">
         <table class="data-table" id="cmpTable">
           <thead>
-            <tr><th>币种</th><th>最稳规则</th><th>持币不动</th><th class="hide-m">最优规则</th><th>超额</th><th>交易次数</th></tr>
+            <tr><th>币种</th><th>统一策略</th><th>持币不动</th><th class="hide-m">最优规则</th><th>超额</th><th>交易次数</th></tr>
           </thead>
           <tbody id="cmpBody"><tr><td colspan="6" style="text-align:center;padding:20px;color:var(--sub)">回测计算中…</td></tr></tbody>
         </table>
       </div>
       <div class="foot-note">
-        「持币不动」＝ 区间首根开盘全仓买入、持有到期末；「最稳规则」＝ 参数贯穿五个区间都靠前的那条，可实盘复现；「最优规则」＝ 同一区间 20 条规则里收益最高的那条，事后视角，只当上限参考。超额＝最稳规则 − 持币不动。表末一行为五币平均；切换上方区间可换时间段。
+        「统一策略」＝ 五币共用同一条规则：RSI 超跌反转 28/68（超跌买入、回到偏强区卖出，典型左侧反转），这条在「五币 × 五区间」上表现最稳，且固定不随数据漂移，可实盘复现；「持币不动」＝ 区间首根开盘全仓买入、持有到期末；「最优规则」＝ 同一区间收益最高的那条，事后视角，只当上限参考。超额＝统一策略 − 持币不动。表末一行为五币平均。
       </div>
     </section>
 
@@ -77,11 +77,28 @@
       <div class="table-scroll">
         <table class="data-table">
           <thead>
-            <tr><th>币种 / 最稳规则</th><th>区间收益</th><th>持币不动</th><th class="hide-m">超额</th><th class="hide-m">最大回撤</th><th class="hide-m">成交</th><th>排名</th></tr>
+            <tr><th>币种 / 统一策略</th><th>区间收益</th><th>持币不动</th><th class="hide-m">超额</th><th class="hide-m">最大回撤</th><th class="hide-m">成交</th><th>排名</th></tr>
           </thead>
           <tbody id="resultBody"></tbody>
         </table>
       </div>
+    </section>
+
+    <section class="card" id="tradeCard">
+      <div class="card-head">
+        <h3>统一策略 · 逐笔成交明细</h3>
+        <span class="muted-note" id="tradeNote">当前区间 · 北京时间</span>
+      </div>
+      <div class="segmented sm" id="tradeTabs"></div>
+      <div class="table-scroll">
+        <table class="data-table" id="tradeTable">
+          <thead>
+            <tr><th>成交时间</th><th>方向</th><th>成交价</th><th>数量</th><th class="hide-m">金额</th><th class="hide-m">手续费</th></tr>
+          </thead>
+          <tbody id="tradeBody"><tr><td colspan="6" style="text-align:center;padding:20px;color:var(--sub)">计算中…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="foot-note" id="tradeFoot"></div>
     </section>
 
     <section class="card">
@@ -98,7 +115,7 @@
         </table>
       </div>
       <div class="foot-note">
-        每格为该币「最稳规则」在该区间的收益。综合分＝收益% − 0.55×|回撤%| + 交易次数加成，按 7日 10% / 1月 15% / 3月 25% / 6月 25% / 12月 25% 加权——一条参数贯穿五个区间，避免每个区间事后挑最优的选择偏差。
+        每格为该币在「统一策略」下的区间收益。综合分＝收益% − 0.55×|回撤%| + 交易次数加成，按 7日 10% / 1月 15% / 3月 25% / 6月 25% / 12月 25% 加权——一条参数贯穿五个区间，避免每个区间事后挑最优的选择偏差。
       </div>
     </section>
 
