@@ -326,48 +326,12 @@
 
   /* ================= 规则清单（含参数变体） ================= */
   var RULES = [
-    { id: 'bh',      name: '买入持有',            family: '基准', tag: '基准', gen: wBH, params: '—',
-      desc: '第一天全仓买入，一直持有到期末，作为所有规则的对照基准。' },
-    { id: 'ema_9_21',  name: '双均线趋势 9/21',   family: '趋势', tag: '趋势', gen: wEMA(9, 21),  params: 'EMA9 / EMA21',
-      desc: '快线上穿慢线全仓做多，下穿清仓。短周期，反应快、换手高。' },
-    { id: 'ema_12_26', name: '双均线趋势 12/26',  family: '趋势', tag: '趋势', gen: wEMA(12, 26), params: 'EMA12 / EMA26',
-      desc: '经典参数，过滤掉一部分日内噪音，适合小时线。' },
-    { id: 'ema_20_50', name: '双均线趋势 20/50',  family: '趋势', tag: '趋势', gen: wEMA(20, 50), params: 'EMA20 / EMA50',
-      desc: '慢周期，只吃主升段，回撤小但会错过急涨初期。' },
-    { id: 'rsi_28_68', name: 'RSI 超跌反转 28/68', family: '反转', tag: '反转', gen: wRSI(28, 68), params: 'RSI14 <28 买 / >68 卖',
-      desc: '恐慌超卖时承接，反弹到偏强区离场，典型左侧反转。' },
-    { id: 'rsi_35_65', name: 'RSI 超跌反转 35/65', family: '反转', tag: '反转', gen: wRSI(35, 65), params: 'RSI14 <35 买 / >65 卖',
-      desc: '更早进场、更早离场，交易次数更多。' },
-    { id: 'boll_20_2', name: '布林带下轨回归',     family: '反转', tag: '反转', gen: wBoll(20, 2), params: 'BOLL 20, 2σ',
-      desc: '跌破下轨视为超跌进场，回到中轨即离场。' },
-    { id: 'boll_20_24',name: '布林带深度回归',     family: '反转', tag: '反转', gen: wBoll(20, 2.4), params: 'BOLL 20, 2.4σ',
-      desc: '只在极端偏离时进场，信号少、胜率高。' },
-    { id: 'donch_20',  name: '唐奇安突破 20/10',   family: '突破', tag: '突破', gen: wDonch(20, 10), params: '20 周期高点/10 周期低点',
-      desc: '突破前 20 根最高价追多，跌破 10 根最低价离场。' },
-    { id: 'donch_55',  name: '唐奇安突破 55/20',   family: '突破', tag: '突破', gen: wDonch(55, 20), params: '55 周期高点/20 周期低点',
-      desc: '大级别突破，交易很少，只做趋势最强的一段。' },
-    { id: 'macd_12_26',name: 'MACD 金叉 12/26',    family: '趋势', tag: '趋势', gen: wMACD(12, 26, 9), params: '12 / 26 / 9',
-      desc: 'DIF 上穿 DEA 进场，下穿离场。' },
-    { id: 'macd_8_21', name: 'MACD 快线 8/21',     family: '趋势', tag: '趋势', gen: wMACD(8, 21, 5), params: '8 / 21 / 5',
-      desc: '更灵敏的 MACD，适合波动剧烈的山寨币。' },
-    { id: 'ladder_8_18',  name: '左侧阶梯 8%/18%', family: '左侧', tag: '左侧', gen: wLadder(0.08, 0.18), params: '每跌 8% 加 1/3，+18% 止盈',
-      desc: '首笔 1/3 仓，每下跌 8% 再加 1/3，最多三笔；反弹超均价 18% 一次性止盈后重来。' },
-    { id: 'ladder_12_25', name: '左侧阶梯 12%/25%', family: '左侧', tag: '左侧', gen: wLadder(0.12, 0.25), params: '每跌 12% 加 1/3，+25% 止盈',
-      desc: '加仓间距更宽、目标更高，适合大级别磨底。' },
-    { id: 'dryup_07',  name: '缩量筑底吸筹 0.7',   family: '量价', tag: '量价', gen: wDryUp(0.7, 0.12), params: '5日均量/20日均量 <0.7',
-      desc: '成交量萎缩到 20 日均量的 70% 以下、价格站上 EMA20 附近时建仓；放量滞涨或获利 12% 离场。' },
-    { id: 'dryup_055', name: '极度缩量吸筹 0.55',  family: '量价', tag: '量价', gen: wDryUp(0.55, 0.18), params: '5日均量/20日均量 <0.55',
-      desc: '只在地量时进场，进场更少、持仓更久，目标 18%。' },
-    { id: 'grid_10',   name: 'ATR 均值网格 1.0',   family: '网格', tag: '网格', gen: wGrid(1.0), params: '±1 ATR 一档',
-      desc: '以 EMA100 为中枢，价格每偏离 1 个 ATR 调整 25% 仓位，越跌越买、越涨越卖。' },
-    { id: 'grid_16',   name: 'ATR 均值网格 1.6',   family: '网格', tag: '网格', gen: wGrid(1.6), params: '±1.6 ATR 一档',
-      desc: '档位更宽，仓位变化更缓，适合宽幅震荡。' },
+    /* 基准：买入持有（只用于「持币不动」对照，不在规则库展示） */
+    { id: 'bh', name: '买入持有', family: '基准', tag: '基准', gen: wBH, params: '—', hidden: true,
+      desc: '区间首根开盘全仓买入、一直持有到期末，作为对照基准。' },
+    /* 唯一在跑的策略 */
     { id: 'guard_8_21', name: '攻守兼备 8/21', family: '趋势', tag: '趋势', gen: wGuard(8, 21, 2.2, 0.12, 16, 1.01, 2), params: 'EMA8/21 金叉 · 2.2ATR · 12% 移动止损', allIn: true, minNotionalPct: 0.004,
-      desc: 'EMA8/21 金叉（RSI14<82）满仓入场，再次金叉且浮盈则顺势加仓（最多 2 次）；死叉 / RSI>84 / 跌破均价−2.2ATR / 自最高价回撤 12% 任一触发即清仓，卖出后冷却 16 根 4H（约 2.7 天）再入场。' },
-    { id: 'trend_50_3',  name: '趋势+移动止损 50/3ATR', family: '趋势', tag: '趋势', gen: wTrend(50, 3), params: 'EMA50 / 3×ATR 追踪',
-      desc: '站上 EMA50 进场，回撤 3 个 ATR 才离场，让利润奔跑。' },
-    { id: 'trend_100_4', name: '趋势+移动止损 100/4ATR', family: '趋势', tag: '趋势', gen: wTrend(100, 4), params: 'EMA100 / 4×ATR 追踪',
-      desc: '更长周期、更宽的止损，几乎只做一次大波段。' }
+      desc: 'EMA8/21 金叉（RSI14<82）满仓入场，再次金叉且浮盈则顺势加仓（最多 2 次）；死叉 / RSI>84 / 跌破均价−2.2ATR / 自最高价回撤 12% 任一触发即清仓，卖出后冷却 16 根 4H（约 2.7 天）再入场。' }
   ];
 
   /* ================= 撮合引擎 ================= */
@@ -724,7 +688,7 @@
           a.perf += r.perf; a.ret += r.ret; a.mdd += Math.abs(r.mdd); a.winRate += r.winRate; a.trades += r.trades; a.cnt++;
         });
       });
-      acc[w.id] = Object.keys(byRule).map(function (k) {
+      acc[w.id] = Object.keys(byRule).filter(function (k) { return k !== 'bh'; }).map(function (k) {
         var a = byRule[k];
         return {
           id: a.id, name: a.name, family: a.family, params: a.params, desc: a.desc,
