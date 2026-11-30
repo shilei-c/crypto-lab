@@ -1,0 +1,8 @@
+name = "gh-heartbeat"
+main = "index.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+# 每 15 分钟错峰触发一次（7/22/37/52 分），与 GitHub 自带 cron 错开
+[triggers]
+crons = ["7,22,37,52 * * * *"]
