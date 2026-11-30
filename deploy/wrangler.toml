@@ -1,0 +1,12 @@
+name = "okx-edge"
+main = "okx-proxy-worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+# 7×24 自动采集：每 5 分钟拉一次欧易现货行情写入 KV；每小时第 0 分额外刷新 1H K 线
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[kv_namespaces]]
+binding = "KV"
+id = "672ffbc95d5e4811a725ea8b842d5b7c"
