@@ -178,6 +178,7 @@
     }
     var base = S.sourceId === 'okx' ? 'https://www.okx.com'
       : S.sourceId === 'proxy' ? (S.settings.proxy || '').replace(/\/+$/, '')
+      : S.sourceId === 'edge' ? ''
       : 'https://api.gateio.ws';
     if (!S.sourceId) return;
     M.fetchQuotes(S.sourceId, base).then(function (q) {
@@ -450,10 +451,10 @@
     html += '<div class="section-title"><h2>行情采集</h2></div>';
     html += '<div class="card">' +
       field('数据源', '<select data-set="source" style="width:150px;padding:8px 11px;border-radius:10px;background:var(--fill-2);border:.5px solid transparent;text-align:right">' +
-        ['auto', 'okx', 'proxy', 'gate'].map(function (k) {
-          var label = { auto: '自动优选', okx: '欧易直连', proxy: '欧易代理', gate: 'Gate 备线' }[k];
+        ['auto', 'edge', 'okx', 'proxy', 'gate'].map(function (k) {
+          var label = { auto: '自动优选', edge: '云端采集', okx: '欧易直连', proxy: '欧易代理', gate: 'Gate 备线' }[k];
           return '<option value="' + k + '"' + (s.source === k ? ' selected' : '') + '>' + label + '</option>';
-        }).join('') + '</select>', '自动：欧易直连失败则走备线') +
+        }).join('') + '</select>', '自动：云端采集优先，其次欧易直连，最后备线') +
       field('代理地址', '<input type="text" data-set="proxy" value="' + esc(s.proxy) + '" placeholder="https://xxx.workers.dev">', '自建欧易代理，可全程走欧易') +
       field('快照刷新', '<input type="number" data-set="refreshSec" value="' + s.refreshSec + '" step="5">', '秒，价格快照刷新间隔') +
       field('K线刷新', '<input type="number" data-set="candleRefreshMin" value="' + s.candleRefreshMin + '" step="1">', '分钟，补齐最新 K 线并重算') +
