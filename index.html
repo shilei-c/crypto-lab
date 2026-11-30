@@ -54,18 +54,18 @@
     <section class="card">
       <div class="card-head">
         <h3>持币不动 vs 区间回测</h3>
-        <span class="muted-note">五币等权平均 · 点行切换区间</span>
+        <span class="muted-note">当前区间 · 点币种看详情</span>
       </div>
       <div class="table-scroll">
         <table class="data-table" id="cmpTable">
           <thead>
-            <tr><th>区间</th><th>持币不动</th><th>最稳规则</th><th class="hide-m">最优规则</th><th>领先</th></tr>
+            <tr><th>币种</th><th>持币不动</th><th>最稳规则</th><th class="hide-m">最优规则</th><th>超额</th></tr>
           </thead>
           <tbody id="cmpBody"><tr><td colspan="5" style="text-align:center;padding:20px;color:var(--sub)">回测计算中…</td></tr></tbody>
         </table>
       </div>
       <div class="foot-note">
-        「持币不动」＝ 区间首根开盘全仓买入、持有到期末；「最稳规则」＝ 参数贯穿五个区间都靠前的那条，可实盘复现；「最优规则」＝ 同一区间 20 条规则里收益最高的那条，事后视角，只当上限参考。领先＝最优规则 − 持币不动。
+        「持币不动」＝ 区间首根开盘全仓买入、持有到期末；「最稳规则」＝ 参数贯穿五个区间都靠前的那条，可实盘复现；「最优规则」＝ 同一区间 20 条规则里收益最高的那条，事后视角，只当上限参考。超额＝最稳规则 − 持币不动。表末一行为五币平均；切换上方区间可换时间段。
       </div>
     </section>
 
