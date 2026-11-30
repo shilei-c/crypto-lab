@@ -6,8 +6,8 @@
 
   var WIN_LABEL = { '7d': '1 周', '1m': '1 个月', '3m': '3 个月', '6m': '6 个月', '12m': '12 个月' };
   var COLORS = { CORE: '#0a84ff', MERL: '#ff9f0a', STX: '#bf5af2', BABY: '#30d158', MMT: '#ff453a' };
-  // ruleId：五币共用的统一策略（固定不漂移，保证可实盘复现）
-  var CFG = { capital: 10000, fee: 0.001, slip: 0.0005, ruleId: 'rsi_28_68' };
+  // ruleId：五币共用的统一策略「攻守兼备 8/21」（固定不漂移，保证可实盘复现）
+  var CFG = { capital: 10000, fee: 0.001, slip: 0.0005, ruleId: 'guard_8_21' };
 
   var S = {
     win: '3m',
