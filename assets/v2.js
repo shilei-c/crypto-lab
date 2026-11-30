@@ -103,6 +103,20 @@
     return { bh: sum.bh / n, best: sum.best / n, stable: sum.stable / n, beat: beat, n: n };
   }
 
+  /* 统一口径：区间内的实际成交（与「逐笔成交明细」同一份数据） */
+  function winFills(sym, w) {
+    var d = S.result && S.result.symbols[sym];
+    if (!d) return [];
+    var wd = d.windows[w], series = S.candles[sym] || [];
+    var startT = (wd && series[wd.i0]) ? series[wd.i0].t : 0;
+    return ((d.tradesByRule || {})[uniId()] || []).filter(function (t) { return t.t >= startT; });
+  }
+  function roundsOf(fills) {
+    var n = 0;
+    fills.forEach(function (t) { if (t.side === 'sell') n++; });
+    return n;
+  }
+
   function renderCmp() {
     if (!S.result) return;
     var w = S.win;
@@ -120,7 +134,7 @@
       var bh = win && win.bh ? win.bh.ret : 0;
       var best = win && win.best ? win.best.ret : 0;
       var ret = st ? st.ret : 0;
-      var tr = st ? st.trades : 0;
+      var tr = roundsOf(winFills(r.sym, w));
       sum.bh += bh; sum.uni += ret; sum.best += best; sum.tr += tr; n++;
       var ex = ret - bh;
       return '<tr data-sym="' + r.sym + '">' +
@@ -167,7 +181,7 @@
         '<td class="' + colCls(base) + '">' + fmtPct(base) + '</td>' +
         '<td class="' + colCls(ret - base) + ' hide-m">' + fmtPct(ret - base) + '</td>' +
         '<td class="hide-m dim">' + fmtPct(st ? st.mdd : 0) + '</td>' +
-        '<td class="hide-m dim">' + (st ? st.trades : 0) + '</td>' +
+        '<td class="hide-m dim">' + roundsOf(winFills(r.sym, w)) + '</td>' +
         '<td><span class="rank-pill p' + (i + 1) + '">' + (i + 1) + '</span></td>' +
       '</tr>';
     }).join('');
@@ -206,10 +220,8 @@
       return '<button class="seg' + (sym === S.trSym ? ' active' : '') + '" data-trsym="' + sym + '" role="tab">' + sym + '</button>';
     }).join('');
 
-    var d = S.result.symbols[S.trSym], w = S.win, wd = d.windows[w];
-    var series = S.candles[S.trSym] || [];
-    var startT = (wd && series[wd.i0]) ? series[wd.i0].t : 0;
-    var all = ((d.tradesByRule || {})[uniId()] || []).filter(function (t) { return t.t >= startT; });
+    var d = S.result.symbols[S.trSym], w = S.win;
+    var all = winFills(S.trSym, w);
     var buy = all.filter(function (t) { return t.side === 'buy'; }).length;
     var show = all.slice(-80).reverse();
 
@@ -233,10 +245,10 @@
     }
     var foot = $('#tradeFoot');
     if (foot) {
-      var sellN = all.length - buy, rounds = Math.min(buy, sellN);
-      foot.textContent = '本区间共 ' + all.length + ' 笔成交（买入 ' + buy + ' / 卖出 ' + sellN + '）≈ ' + rounds + ' 次完整回合' +
+      var sellN = roundsOf(all);
+      foot.textContent = '本区间共 ' + all.length + ' 笔成交（买入 ' + buy + ' / 卖出 ' + sellN + '）＝ ' + sellN + ' 次交易' +
         (all.length > 80 ? '，仅列最近 80 笔；' : '；') +
-        '总览「交易次数」按完整回合计（一买一卖算 1 次），成交价含 0.05% 滑点、手续费单边 0.1%，时间为北京时间。';
+        '总览「交易次数」即卖出/平仓次数，与本表完全同一份数据；成交价含 0.05% 滑点、手续费单边 0.1%，时间为北京时间。';
     }
   }
 
@@ -364,7 +376,7 @@
         '<div class="stat-box"><div class="stat-k">' + WIN_LABEL[S.win] + '收益</div><div class="stat-v ' + colCls(st ? st.ret : 0) + '">' + fmtPct(st ? st.ret : 0) + '</div></div>' +
         '<div class="stat-box"><div class="stat-k">持币不动</div><div class="stat-v ' + colCls(bh ? bh.ret : 0) + '">' + fmtPct(bh ? bh.ret : 0) + '</div></div>' +
         '<div class="stat-box"><div class="stat-k">最大回撤</div><div class="stat-v dim">' + fmtPct(st ? st.mdd : 0) + '</div></div>' +
-        '<div class="stat-box"><div class="stat-k">成交次数</div><div class="stat-v">' + (st ? st.trades : 0) + '</div></div>' +
+        '<div class="stat-box"><div class="stat-k">成交次数</div><div class="stat-v">' + roundsOf(winFills(sym, S.win)) + '</div></div>' +
         '<div class="stat-box"><div class="stat-k">胜率</div><div class="stat-v">' + (st && st.trades ? Math.round(st.winRate * 100) + '%' : '—') + '</div></div>' +
       '</div>' +
       '<div class="card" style="margin-top:0"><div class="card-head"><h3>分区间表现</h3><span class="muted-note">统一策略 vs 持币不动</span></div>' +
@@ -435,7 +447,7 @@
 
   /* ---------- 事件 ---------- */
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest('[data-win],[data-sym],#refreshBtn,#sheetClose,#sheetMask');
+    var t = ev.target.closest('[data-win],[data-sym],[data-trsym],#refreshBtn,#sheetClose,#sheetMask');
     if (!t) return;
     if (t.id === 'refreshBtn') { load(); return; }
     if (t.id === 'sheetClose' || t.id === 'sheetMask') { closeSheet(); return; }
