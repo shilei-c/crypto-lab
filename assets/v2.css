@@ -181,3 +181,16 @@ button{font-family:inherit}
   #cmpTable th,#cmpTable td{padding-left:5px;padding-right:5px;font-size:12px;white-space:nowrap}
   #cmpTable td:first-child{font-size:12.5px}
 }
+
+.segmented.sm{border-radius:10px;padding:2px}
+.segmented.sm .seg{padding:7px 0;font-size:12px}
+.uni-tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:100px;font-size:10px;font-weight:600;color:#b25000;background:#fff1db;vertical-align:1px}
+.rule-row.rule-on{background:#fffbf0}
+#tradeTable td{font-variant-numeric:tabular-nums}
+
+@media (max-width:760px){
+  #tradeTable th,#tradeTable td{padding-left:4px;padding-right:4px;font-size:12px;white-space:nowrap}
+  #tradeTable th:first-child,#tradeTable td:first-child{padding-left:14px}
+  #tradeTable th:last-child,#tradeTable td:last-child{padding-right:14px}
+  #tradeTable th:nth-child(4),#tradeTable td:nth-child(4){padding-right:14px}
+}
