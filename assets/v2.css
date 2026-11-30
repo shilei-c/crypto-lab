@@ -172,3 +172,7 @@ button{font-family:inherit}
 }
 
 .source-badge>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+
+.cmp-avg td{border-top:1px solid #e8e8ed;background:#fbfbfd;font-weight:600}
+.cmp-avg td:first-child{color:var(--sub);font-weight:500}
+.data-table tbody tr[data-sym]{cursor:pointer}
