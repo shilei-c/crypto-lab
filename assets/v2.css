@@ -149,7 +149,8 @@ button{font-family:inherit}
   .brand-sub{display:none}
   .container{padding:14px 12px 28px}
   .ticker-card{display:flex;overflow-x:auto;padding:4px 4px;-webkit-overflow-scrolling:touch}
-  .ticker-item{flex:0 0 118px}
+  .ticker-item{flex:0 0 112px}
+  .source-badge{max-width:146px;padding:6px 10px}
   .ticker-item+.ticker-item{border-left:.5px solid var(--line)}
   .ticker-price{font-size:16px}
   .pair-name{font-size:11px}
@@ -169,3 +170,5 @@ button{font-family:inherit}
   .stat-grid{grid-template-columns:repeat(2,1fr)}
   .section-head h2{font-size:18px}
 }
+
+.source-badge>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
