@@ -21,7 +21,7 @@
   ];
 
   var SOURCE_LABEL = {
-    edge: '欧易官方 · 云端自动采集（15 分钟刷新）',
+    edge: '云端自动采集',
     okx: '欧易 OKX 官方行情',
     proxy: '欧易 OKX（自建代理）',
     gate: 'Gate 备线行情（与欧易同源联动）',
