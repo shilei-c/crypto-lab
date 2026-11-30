@@ -133,7 +133,7 @@
     });
     $('#tableTitle').textContent = '最近 ' + WIN_LABEL[w].replace(' ', ' ') + ' · 回测结果';
     var first = S.result.symbols[list[0].sym].windows[w];
-    $('#dataNote').textContent = first ? ('实际数据 ' + first.coverage + ' 根 1H K 线') : '';
+    $('#dataNote').textContent = first ? ('实际数据 ' + first.coverage + ' 根 4H K 线') : '';
 
     $('#resultBody').innerHTML = list.map(function (r, i) {
       var d = S.result.symbols[r.sym], st = d.stableWindows[w], bh = d.windows[w].bh;
