@@ -346,6 +346,42 @@
       return '<button class="' + (w === id ? 'on' : '') + '" data-act="win" data-win="' + id + '">' + WIN_LABEL[id] + '</button>';
     }).join('') + '</div>';
 
+    // 跨区间对比：持币不动 vs 区间回测
+    var cmp = WIN_IDS.map(function (id) {
+      var bhSum = 0, bestSum = 0, stableSum = 0, beat = 0, cnt = 0, bestName = '';
+      R.forEach(function (r) {
+        var d = S.result.symbols[r.sym].windows[id];
+        var st = S.result.symbols[r.sym].stableWindows[id];
+        if (!d) return;
+        bhSum += d.bh ? d.bh.ret : 0;
+        bestSum += d.best ? d.best.ret : 0;
+        if (st) stableSum += st.ret;
+        if (d.best && d.bh && d.best.ret > d.bh.ret) beat++;
+        cnt++;
+      });
+      return { id: id, label: WIN_LABEL[id], bh: bhSum / cnt, best: bestSum / cnt, stable: stableSum / cnt, beat: beat, cnt: cnt };
+    });
+
+    html += '<div class="section-title"><h2>持币不动 vs 区间回测</h2><span class="hint">5 币等权平均</span></div>';
+    html += '<div class="table-card">' +
+      '<div class="trow head" style="grid-template-columns:1.05fr 1fr 1fr .8fr">' +
+        '<span>区间</span><span class="r">持币不动</span><span class="r">最优规则</span><span class="r">领先</span></div>' +
+      cmp.map(function (x) {
+        var lead = x.best - x.bh;
+        var on = x.id === w;
+        return '<div class="trow clickable" data-act="win" data-win="' + x.id + '"' +
+          ' style="grid-template-columns:1.05fr 1fr 1fr .8fr' + (on ? ';background:var(--fill-2);border-radius:12px' : '') + '">' +
+          '<span><b>' + x.label + '</b>' + (on ? ' <span class="dim" style="font-size:11px">当前</span>' : '') + '</span>' +
+          '<span class="r num ' + pctClass(x.bh) + '">' + fmtPct(x.bh) + '</span>' +
+          '<span class="r num ' + pctClass(x.best) + '">' + fmtPct(x.best) + '</span>' +
+          '<span class="r num ' + pctClass(lead) + '">' + (lead > 0 ? '+' : '') + (lead * 100).toFixed(1) + 'pp</span>' +
+        '</div>';
+      }).join('') +
+    '</div>';
+    html += '<div class="card tight" style="margin-top:8px"><div class="dim" style="font-size:12px;line-height:1.65">' +
+      '「持币不动」= 区间首根开盘全仓买入、持有到期末；「最优规则」= 同一区间 20 条规则里收益最高的那条，属于事后上限参考，不可实盘复现。' +
+      '两列都含 0.1% 手续费 + 0.05% 滑点，取 5 币等权平均；点任意一行可切到该区间。</div></div>';
+
     // 排名（按该区间最稳规则收益）
     var sorted = R.slice().sort(function (a, b) {
       var sa = S.result.symbols[a.sym].stableWindows[w], sb = S.result.symbols[b.sym].stableWindows[w];
