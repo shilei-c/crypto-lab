@@ -301,9 +301,14 @@
 
   /* ---------- 规则库 ---------- */
   function renderRules() {
-    var list = (S.result.ruleRanking && S.result.ruleRanking[S.win]) || [];
-    $('#rulesSub').textContent = list.length + ' 条规则在「' + WIN_LABEL[S.win] + '」的表现 · 五币等权平均 · 只做多 · 信号收盘确认、下一根开盘成交';
+    var all = (S.result.ruleRanking && S.result.ruleRanking[S.win]) || [];
     var uid = uniId();
+    var totFills = 0;
+    Object.keys(S.result.symbols).forEach(function (sym) { totFills += winFills(sym, S.win).length; });
+    // 规则库只展示实际在跑的统一策略这一条，其余历史候选规则不再列出
+    var list = all.filter(function (r) { return r.id === uid; });
+    if (!list.length) list = all.slice(0, 1);
+    $('#rulesSub').textContent = '当前只跑 1 条统一策略（' + (list[0] ? list[0].name : '—') + '）·「' + WIN_LABEL[S.win] + '」五币等权平均 · 只做多 · 信号收盘确认、下一根开盘成交';
     $('#ruleList').innerHTML = list.map(function (r, i) {
       var on = (r.id === uid);
       return '<div class="rule-row' + (on ? ' rule-on' : '') + '">' +
@@ -315,7 +320,7 @@
         '</div>' +
         '<div class="rule-metrics">' +
           '<div class="rule-ret ' + colCls(r.ret) + '">' + fmtPct(r.ret) + '</div>' +
-          '<div class="rule-mdd">回撤 ' + fmtPct(-r.mdd) + ' · ' + r.trades + ' 笔</div>' +
+          '<div class="rule-mdd">均回撤 ' + fmtPct(-r.mdd) + ' · 五币合计 ' + totFills + ' 笔成交</div>' +
         '</div>' +
       '</div>';
     }).join('');
