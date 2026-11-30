@@ -1,0 +1,47 @@
+name: Collect OKX market data
+
+on:
+  schedule:
+    # 每 15 分钟采集一次行情快照；每小时第 0 分那次会顺带增量刷新 1H K 线
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "全量回补 12 个月 K 线"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Collect from OKX
+        env:
+          FORCE_CANDLES: "1"
+        run: node deploy/collect.mjs ${{ inputs.full && '--full' || '' }}
+
+      - name: Commit data
+        run: |
+          git config user.name "okx-collector"
+          git config user.email "okx-collector@users.noreply.github.com"
+          git add data
+          if git diff --staged --quiet; then
+            echo "no data change"
+          else
+            git commit -m "data: 行情刷新 $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi
