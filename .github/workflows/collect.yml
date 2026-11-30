@@ -2,8 +2,9 @@ name: Collect OKX market data
 
 on:
   schedule:
-    # 每 15 分钟采集一次行情快照；每小时第 0 分那次会顺带增量刷新 1H K 线
-    - cron: "*/15 * * * *"
+    # 原生定时只保留 30 分钟一次；15 分钟的节奏由 Cloudflare 心跳(gh-heartbeat)错峰补齐，
+    # 两条链路叠加后最旧数据不超过 15 分钟，同时把 Pages 构建压在每小时 10 次以内
+    - cron: "*/30 * * * *"
   workflow_dispatch:
     inputs:
       full:
