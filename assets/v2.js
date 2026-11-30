@@ -160,33 +160,6 @@
   }
 
   /* ---------- 区间收益表 ---------- */
-  function renderResult() {
-    var w = S.win;
-    var list = S.result.ranking.slice().sort(function (a, b) {
-      var sa = uniRow(S.result.symbols[a.sym], w), sb = uniRow(S.result.symbols[b.sym], w);
-      return (sb ? sb.ret : -9) - (sa ? sa.ret : -9);
-    });
-    $('#tableTitle').textContent = '最近 ' + WIN_LABEL[w].replace(' ', ' ') + ' · 回测结果';
-    var first = S.result.symbols[list[0].sym].windows[w];
-    $('#dataNote').textContent = first ? ('实际数据 ' + first.coverage + ' 根 4H K 线') : '';
-
-    $('#resultBody').innerHTML = list.map(function (r, i) {
-      var d = S.result.symbols[r.sym], st = uniRow(d, w), bh = d.windows[w].bh;
-      var ret = st ? st.ret : 0, base = bh ? bh.ret : 0;
-      return '<tr class="clickable" data-sym="' + r.sym + '">' +
-        '<td><div class="coin-cell"><i class="coin-dot" style="background:' + COLORS[r.sym] + '"></i><div>' +
-          '<span class="coin-name">' + r.sym + '/USDT</span>' +
-          '<span class="coin-sub">' + esc(uniName()) + '</span></div></div></td>' +
-        '<td class="' + colCls(ret) + '">' + fmtPct(ret) + '</td>' +
-        '<td class="' + colCls(base) + '">' + fmtPct(base) + '</td>' +
-        '<td class="' + colCls(ret - base) + ' hide-m">' + fmtPct(ret - base) + '</td>' +
-        '<td class="hide-m dim">' + fmtPct(st ? st.mdd : 0) + '</td>' +
-        '<td class="hide-m dim">' + roundsOf(winFills(r.sym, w)) + '</td>' +
-        '<td><span class="rank-pill p' + (i + 1) + '">' + (i + 1) + '</span></td>' +
-      '</tr>';
-    }).join('');
-  }
-
   /* ---------- 五币综合榜 ---------- */
   function renderScore() {
     var wins = B.WINDOWS;
@@ -407,7 +380,6 @@
     renderTicker();
     renderWinTabs();
     renderCmp();
-    renderResult();
     renderScore();
     renderChart();
     renderRules();
@@ -453,7 +425,7 @@
     if (t.id === 'sheetClose' || t.id === 'sheetMask') { closeSheet(); return; }
     if (t.dataset.win) {
       S.win = t.dataset.win;
-      renderWinTabs(); renderCmp(); renderResult(); renderScore(); renderChart(); renderRules(); renderTrades();
+      renderWinTabs(); renderCmp(); renderScore(); renderChart(); renderRules(); renderTrades();
       return;
     }
     if (t.dataset.trsym) { S.trSym = t.dataset.trsym; renderTrades(); return; }
