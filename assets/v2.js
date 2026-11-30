@@ -91,7 +91,7 @@
       var sa = a.stableWindows[w], sb = b.stableWindows[w];
       return (sb ? sb.ret : -9) - (sa ? sa.ret : -9);
     });
-    var sum = { bh: 0, stable: 0, best: 0 }, n = 0;
+    var sum = { bh: 0, stable: 0, best: 0, tr: 0 }, n = 0;
     var rows = list.map(function (r) {
       var d = S.result.symbols[r.sym];
       var win = d.windows[w];
@@ -99,24 +99,27 @@
       var bh = win && win.bh ? win.bh.ret : 0;
       var best = win && win.best ? win.best.ret : 0;
       var stable = st ? st.ret : 0;
-      sum.bh += bh; sum.stable += stable; sum.best += best; n++;
+      var tr = st ? st.trades : 0;
+      sum.bh += bh; sum.stable += stable; sum.best += best; sum.tr += tr; n++;
       var ex = stable - bh;
       return '<tr data-sym="' + r.sym + '">' +
         '<td><div class="coin-cell"><i class="coin-dot" style="background:' + (COLORS[r.sym] || '#c7c7cc') + '"></i><b>' + r.sym + '</b></div></td>' +
-        '<td class="' + colCls(bh) + '">' + fmtPct(bh) + '</td>' +
         '<td class="' + colCls(stable) + '"><b>' + fmtPct(stable) + '</b></td>' +
+        '<td class="' + colCls(bh) + '">' + fmtPct(bh) + '</td>' +
         '<td class="hide-m dim">' + fmtPct(best) + '</td>' +
         '<td class="' + colCls(ex) + '">' + (ex >= 0 ? '+' : '') + (ex * 100).toFixed(0) + 'pp</td>' +
+        '<td class="dim">' + tr + '</td>' +
       '</tr>';
     }).join('');
     n = n || 1;
     var abh = sum.bh / n, ast = sum.stable / n, aex = ast - abh;
     rows += '<tr class="cmp-avg">' +
       '<td><b>五币平均</b></td>' +
-      '<td class="' + colCls(abh) + '">' + fmtPct(abh) + '</td>' +
       '<td class="' + colCls(ast) + '"><b>' + fmtPct(ast) + '</b></td>' +
+      '<td class="' + colCls(abh) + '">' + fmtPct(abh) + '</td>' +
       '<td class="hide-m dim">' + fmtPct(sum.best / n) + '</td>' +
       '<td class="' + colCls(aex) + '">' + (aex >= 0 ? '+' : '') + (aex * 100).toFixed(0) + 'pp</td>' +
+      '<td class="dim">' + Math.round(sum.tr / n) + '</td>' +
     '</tr>';
     $('#cmpBody').innerHTML = rows;
   }
