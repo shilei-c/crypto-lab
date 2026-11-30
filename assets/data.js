@@ -21,11 +21,40 @@
   ];
 
   var SOURCE_LABEL = {
+    edge: '欧易官方 · 云端自动采集（15 分钟刷新）',
     okx: '欧易 OKX 官方行情',
     proxy: '欧易 OKX（自建代理）',
     gate: 'Gate 备线行情（与欧易同源联动）',
     cache: '本地缓存'
   };
+
+  /* ---------------- 云端采集数据（GitHub 定时任务写入 data/） ---------------- */
+  var EDGE_DIR = (function () {
+    try { return location.pathname.replace(/[^\/]*$/, '') || '/'; }
+    catch (e) { return '/'; }
+  })();
+
+  function edgeUrl(p) { return EDGE_DIR + 'data/' + p; }
+
+  function edgeStamp(sec) { return Math.floor(Date.now() / (sec * 1000)); }
+
+  function edgeSnapshot() {
+    return fetchJSON(edgeUrl('snapshot.json') + '?v=' + edgeStamp(300), 9000).then(function (j) {
+      if (!j || !j.coins || !Object.keys(j.coins).length) throw new Error('empty snapshot');
+      return j;
+    });
+  }
+
+  function edgeCandles(sym, need) {
+    return fetchJSON(edgeUrl('k/' + sym + '.json') + '?v=' + edgeStamp(3600), 25000).then(function (j) {
+      if (!j || !Array.isArray(j.rows) || !j.rows.length) throw new Error('no candles');
+      var rows = j.rows.map(function (r) {
+        return { t: r[0], o: r[1], h: r[2], l: r[3], c: r[4], v: r[5] };
+      });
+      if (need && rows.length > need) rows = rows.slice(rows.length - need);
+      return rows;
+    });
+  }
 
   /* ---------------- 基础工具 ---------------- */
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -58,6 +87,7 @@
   };
 
   var _lastReqAt = 0;
+  var _edgeSnap = null;
   var _minGap = 130; // 同一时刻只发一个请求，间隔 ≥130ms，远离免费限频
 
   function throttle() {
@@ -87,7 +117,17 @@
         return true;
       });
     }
+    function okEdge() {
+      return edgeSnapshot().then(function (j) {
+        if (Date.now() - (j.ts || 0) > 24 * HOUR) throw new Error('stale');
+        _edgeSnap = j;
+        return true;
+      });
+    }
     if (pref === 'gate') return Promise.resolve('gate');
+    if (pref === 'edge') {
+      return okEdge().then(function () { return 'edge'; }).catch(function () { return 'gate'; });
+    }
     if (pref === 'proxy') {
       if (!proxyBase) return Promise.resolve('gate');
       return ok(proxyBase, 6000).then(function () { return 'proxy'; }, function () { return 'gate'; });
@@ -95,18 +135,23 @@
     if (pref === 'okx') {
       return ok('https://www.okx.com', 5000).then(function () { return 'okx'; }, function () { return 'gate'; });
     }
-    // auto
-    return ok('https://www.okx.com', 3500)
-      .then(function () { return 'okx'; })
+    // auto：先试云端采集数据（同源、快、纯欧易），再试欧易直连，最后 Gate
+    return okEdge()
+      .then(function () { return 'edge'; })
       .catch(function () {
-        if (proxyBase) {
-          return ok(proxyBase, 5000).then(function () { return 'proxy'; }).catch(function () { return 'gate'; });
-        }
-        return 'gate';
+        return ok('https://www.okx.com', 3500)
+          .then(function () { return 'okx'; })
+          .catch(function () {
+            if (proxyBase) {
+              return ok(proxyBase, 5000).then(function () { return 'proxy'; }).catch(function () { return 'gate'; });
+            }
+            return 'gate';
+          });
       });
   }
 
   function baseOf(src, proxyBase) {
+    if (src === 'edge') return '';
     if (src === 'okx') return 'https://www.okx.com';
     if (src === 'proxy') return (proxyBase || '').trim().replace(/\/+$/, '');
     return 'https://api.gateio.ws';
@@ -220,6 +265,19 @@
 
   /* ---------------- 行情快照 ---------------- */
   function fetchQuotes(src, base, asOf) {
+    if (src === 'edge') {
+      return edgeSnapshot().then(function (j) {
+        _edgeSnap = j;
+        var list = Object.keys(j.coins).map(function (k) {
+          var c = j.coins[k];
+          return {
+            sym: c.sym || k, last: +c.last, chg24: +c.chg24,
+            high: +c.high, low: +c.low, vol: +c.vol
+          };
+        });
+        return packQuotes(list, j.ts || asOf);
+      }).catch(function () { Stats.error(); return {}; });
+    }
     if (src === 'gate') {
       return Promise.all(SYMBOLS.map(function (s) {
         var url = 'https://api.gateio.ws/api/v4/spot/tickers?currency_pair=' + s.gate;
@@ -302,7 +360,17 @@
           var startIdx = cached ? cached.rows.length : 0;
 
           var task;
-          if (cached && cached.rows.length > 500) {
+          if (src === 'edge') {
+            // 云端采集：一次请求拿到完整 12 个月，本地缓存只用来补更细的尾巴
+            task = edgeCandles(s.sym, need).then(function (rows) {
+              if (cached && cached.rows.length > 500) {
+                var cacheLast = cached.rows[cached.rows.length - 1].t;
+                var edgeLast = rows.length ? rows[rows.length - 1].t : 0;
+                if (cacheLast > edgeLast) rows = mergeRows(rows, cached.rows).slice(-need);
+              }
+              return rows;
+            });
+          } else if (cached && cached.rows.length > 500) {
             // 增量：补最近 400 根，再向前补足所需长度
             var gap = cached.rows.length < need;
             task = (src === 'gate'
