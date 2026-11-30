@@ -3,6 +3,10 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # 采集任务用 GITHUB_TOKEN 提交数据，不会触发 push 事件，这里监听它的完成来发布最新数据
+  workflow_run:
+    workflows: ["Collect OKX market data"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -22,6 +26,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # workflow_run 触发时默认取触发那次运行的旧提交，这里固定取最新 main
+          ref: main
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
