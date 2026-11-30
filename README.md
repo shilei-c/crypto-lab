@@ -22,11 +22,12 @@ CORE / MERL / STX / BABY / MMT 五个币种的规则自动回测站：欧易真�
 
 | 优先级 | 数据源 | 说明 |
 |---|---|---|
-| 1 | 欧易 OKX 官方 `www.okx.com/api/v5` | 默认首选 |
-| 2 | 欧易代理（自建 Cloudflare Worker） | 欧易被墙时用它，行情仍是欧易官方 |
-| 3 | Gate.io `api.gateio.ws` | 自动降级备线，同币对价格联动，差异通常在万分之几 |
+| 1 | 云端采集 `data/`（本站同域） | GitHub Actions 每 15 分钟抓一次欧易官方行情写入仓库，页面直接读，纯欧易数据、国内可访问 |
+| 2 | 欧易 OKX 官方 `www.okx.com/api/v5` | 页面直连，海外网络可用 |
+| 3 | 欧易代理（自建 Cloudflare Worker） | 海外网络可选，行情仍是欧易官方 |
+| 4 | Gate.io `api.gateio.ws` | 最后兜底，同币对价格联动，差异通常万分之几 |
 
-国内网络下 `www.okx.com` 的 DNS 被污染（会解析到 169.254.0.2），页面会自动探测并降级到 Gate 备线，界面上会明确标注当前用的是哪一路。想要**全程欧易数据**，见第 4 节。
+国内网络下 `www.okx.com` 的 DNS 被污染（会解析到 169.254.0.2），`*.workers.dev` 也会被阻断，所以数据主线放在 **云端采集 + 同域读取**：页面不依赖任何被墙域名，拿到的仍是欧易官方行情。要看当前用的哪一路，页面顶部会写明。
 
 ## 3. 零成本上线（任选一种）
 
@@ -50,29 +51,40 @@ CORE / MERL / STX / BABY / MMT 五个币种的规则自动回测站：欧易真�
 **D. 自己的服务器 / 对象存储**
 任何能放静态文件的地方都行（Nginx、OSS、COS、七牛）。注意用 https 或 localhost 打开，`file://` 直接双击也能用，但部分浏览器会限制跨域请求。
 
-## 4. 可选：让行情走纯欧易通道
+## 4. 7×24 无人值守采集（已部署）
 
-`deploy/okx-proxy-worker.js` 是一个 Cloudflare Worker 代理脚本，免费额度 10 万次/天。
+`.github/workflows/collect.yml` + `deploy/collect.mjs`：不需要你的电脑开机，也不需要打开网页，服务端自己跑。
 
-1. Cloudflare → Workers & Pages → Create Worker，把脚本内容整段粘贴，Deploy
-2. 拿到 `https://xxx.workers.dev`
-3. 打开站点 →「设置 → 数据源」选 **欧易代理**，代理地址填上一步的地址
+- **每 15 分钟**：拉欧易全部现货 ticker（1 个请求），抽出 5 个币写入 `data/snapshot.json`
+- **每小时第 0 分**：增量刷新最近 300 根 1H K 线，合并进 `data/k/<币种>.json`；首次或数据缺失时自动全量回补 12 个月（约 8800 根）
+- **发布链路**：采集任务提交后，`deploy.yml` 监听它完成再发布到 Pages（用 `GITHUB_TOKEN` 提交不会触发 push，所以用 `workflow_run` 衔接）
 
-之后所有行情都来自欧易官方接口，备线只作为兜底。
+为什么是 15 分钟而不是 5 分钟：GitHub Pages 官方软限制约每小时 10 次构建，采集→发布是 4 次/小时 + 1 次/小时 K 线，留有余量。想手动补一次，去 Actions → `Collect OKX market data` → Run workflow（可勾选全量回补）。
 
-## 5. 自动采集与免费额度
+数据文件（12 个月、5 币）合计约 2.5MB，gzip 后约 750KB，首屏 6 个请求、5 秒左右；之后走浏览器本地缓存，秒开。
 
-页面打开即自动采集，关掉页面即停。节奏：
+## 4.1 可选：Cloudflare Worker 边缘采集（海外网络）
+
+`deploy/okx-proxy-worker.js` 是同一套逻辑的边缘版：Cron 每 5 分钟采集一次写进 KV，同时提供 `/snap`、`/candles`、`/status` 和欧易接口透明代理。
+
+已按 `deploy/wrangler.toml` 部署过一版（账号 `shileinjpg@163.com`，子域 `shileicrypto`，地址 `https://okx-edge.shileicrypto.workers.dev`）。**注意**：`*.workers.dev` 在国内被 DNS 污染 + 443 阻断，本机实测不通，所以它只适合海外网络；国内访问走第 4 节那条链路。想改自己的域名或重新部署：
+
+```bash
+npm i -g wrangler
+cd deploy && wrangler login && wrangler deploy
+```
+
+## 5. 页面内采集与免费额度
+
+云端数据每 15 分钟更新一次；页面打开时还会在此基础上做一次刷新，节奏如下：
 
 | 项目 | 默认 | 说明 |
 |---|---|---|
-| 价格快照 | 30 秒 | 5 个币各 1 次请求，约 1.44 万次/天 |
-| K 线增量 | 15 分钟 | 补最近 400 根并重算回测，约 500 次/天 |
-| 每日请求上限 | 20000 次 | 到顶自动停手，次日恢复 |
+| 价格快照 | 30 秒 | 读云端 `data/snapshot.json`（同域，不占交易所额度） |
+| K 线增量 | 15 分钟 | 云端每小时更新一次，页面按 15 分钟检查重算 |
+| 每日请求上限 | 20000 次 | 保护阈值，到顶自动停手，次日恢复 |
 
-按默认节奏一天约 **1.5 万次** 请求，仍远低于两家交易所的免费公共接口限额（Gate 现货行情约 200 次/10 秒、OKX 约 20 次/2 秒，均为按 IP 限速、不收费）。三个参数都能在「设置」里调，快照调到 10 秒、K 线调到 3 分钟，就是把免费额度用到最满。
-
-首次打开需要拉 5 个币各约 8700 根 K 线，约 50 次请求、10 秒左右；之后走本地缓存增量，秒开。缓存上限 12 个月，超过自动裁剪。
+云端采集每天只花约 100 次请求、100 次仓库提交，跑在 GitHub 官方免费额度内（公开仓库 Actions 不计费，Pages 免费）。页面端的请求全部打自己的域名，不碰被墙的交易所接口。
 
 ## 6. 参数与口径
 
@@ -88,11 +100,16 @@ CORE / MERL / STX / BABY / MMT 五个币种的规则自动回测站：欧易真�
 ```
 index.html                  页面骨架
 assets/style.css            iOS 质感视觉系统（浅色/深色自适应）
-assets/data.js              双数据源采集、分页拉取、缓存、配额
+assets/data.js              四路数据源（云端采集/欧易/代理/Gate）、缓存、配额
 assets/backtest.js          指标库、20 条规则、撮合引擎、多周期统计
 assets/app.js               四大页面 + 详情浮层 + 自动刷新
-deploy/okx-proxy-worker.js  欧易行情代理（Cloudflare Worker）
-.github/workflows/deploy.yml GitHub Pages 自动发布
+data/snapshot.json          云端采集的行情快照（15 分钟一刷）
+data/k/<币种>.json          云端采集的 12 个月 1H K 线（每小时一刷）
+deploy/collect.mjs          采集脚本（GitHub Actions 运行）
+deploy/okx-proxy-worker.js  Cloudflare Worker 边缘版（海外可选）
+deploy/wrangler.toml        Worker 部署配置（KV + Cron）
+.github/workflows/collect.yml 每 15 分钟采集
+.github/workflows/deploy.yml  发布 Pages（推 main 或采集完成后）
 ```
 
 ## 8. 注意
