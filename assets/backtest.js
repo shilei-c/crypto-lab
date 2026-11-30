@@ -279,33 +279,46 @@
   }
 
 
-  /* 攻守兼备：EMA8/21 金叉满仓入场，顺势加仓；
-     2.2×ATR 移动止损 + 12% 移动止损锁定利润；卖出后冷却约 2.7 天 */
-  function wGuard(f, s, atrMult, trailPct, cdBars, addUp) {
+  /* 攻守兼备（与参考站 core-sim-lab 同一套逻辑）：
+     EMA8/21 金叉（RSI14<82）满仓入场；持仓期间再出金叉且浮盈>1% 则加仓，最多 2 次；
+     离场：死叉 / RSI14>84 / 收盘跌破 均价−2.2ATR / 收盘自持仓最高价回撤 12%；
+     任一卖出后冷却 16 根 4H（约 2.7 天）不再入场。 */
+  function wGuard(f, s, atrMult, trailPct, cdBars, addUp, maxAdd) {
     return function (candles) {
       var closes = candles.map(function (c) { return c.c; });
       var ef = ema(closes, f), es = ema(closes, s);
+      var rs = rsi(closes, 14);
       var atr = atrCalc(candles, 14);
       var w = new Array(candles.length).fill(0);
-      var pos = 0, entry = 0, peak = 0, cd = 0;
+      var pos = 0, avg = 0, peak = 0, cd = 0, adds = 0, lastAdd = 0;
+
       for (var i = 0; i < candles.length; i++) {
-        if (!ef[i] || !es[i] || !atr[i]) { w[i] = 0; continue; }
+        var px = closes[i];
+        if (ef[i] === null || es[i] === null || rs[i] === null || atr[i] === null) { w[i] = 0; continue; }
         if (cd > 0) cd--;
-        if (pos > 0) {
-          peak = Math.max(peak, closes[i]);
-          var stopAtr = peak - atrMult * atr[i];
-          var stopTrail = peak >= entry * (1 + trailPct) ? peak * (1 - trailPct) : -Infinity;
-          if (closes[i] <= Math.max(stopAtr, stopTrail)) {
-            pos = 0; w[i] = 0; cd = cdBars; continue;
+
+        var prevFast = ef[i - 1], prevSlow = es[i - 1];
+        var golden = i > 0 && prevFast !== null && prevSlow !== null && prevFast <= prevSlow && ef[i] > es[i];
+        var death = i > 0 && prevFast !== null && prevSlow !== null && prevFast >= prevSlow && ef[i] < es[i];
+
+        if (pos === 0) {
+          if (golden && rs[i] < 82 && cd === 0) {
+            pos = 1; avg = px; peak = px; adds = 0; lastAdd = 0;
           }
-          if (pos < 1 && closes[i] > entry * addUp && ef[i] > es[i]) pos = 1; // 顺势加仓
-          w[i] = pos;
         } else {
-          var crossed = i > 0 && ef[i - 1] !== null && es[i - 1] !== null &&
-            ef[i - 1] <= es[i - 1] && ef[i] > es[i];
-          if (crossed && cd === 0) { pos = 0.75; entry = closes[i]; peak = closes[i]; w[i] = pos; }
-          else w[i] = 0;
+          if (px > peak) peak = px;
+          var reason = '';
+          if (death) reason = 'death';
+          else if (rs[i] > 84) reason = 'rsi';
+          else if (px < avg - atrMult * atr[i]) reason = 'atr';
+          else if (peak > 0 && px < peak * (1 - trailPct)) reason = 'trail';
+          if (reason) {
+            pos = 0; cd = cdBars;
+          } else if (golden && adds < maxAdd && px > lastAdd * addUp) {
+            adds++; lastAdd = px; // 顺势加仓（用剩余现金的一半）
+          }
         }
+        w[i] = pos ? Math.min(1, 0.98 + adds * 0.01) : 0;
       }
       return w;
     };
@@ -349,8 +362,8 @@
       desc: '以 EMA100 为中枢，价格每偏离 1 个 ATR 调整 25% 仓位，越跌越买、越涨越卖。' },
     { id: 'grid_16',   name: 'ATR 均值网格 1.6',   family: '网格', tag: '网格', gen: wGrid(1.6), params: '±1.6 ATR 一档',
       desc: '档位更宽，仓位变化更缓，适合宽幅震荡。' },
-    { id: 'guard_8_21', name: '攻守兼备 8/21', family: '趋势', tag: '趋势', gen: wGuard(8, 21, 2.2, 0.12, 16, 1.06), params: 'EMA8/21 金叉 · 2.2ATR · 12% 移动止损',
-      desc: 'EMA8 上穿 EMA21 金叉满仓入场，浮盈 6% 顺势加满；2.2×ATR 移动止损 + 12% 移动止损锁定利润，卖出后冷却约 2.7 天再入场。' },
+    { id: 'guard_8_21', name: '攻守兼备 8/21', family: '趋势', tag: '趋势', gen: wGuard(8, 21, 2.2, 0.12, 16, 1.01, 2), params: 'EMA8/21 金叉 · 2.2ATR · 12% 移动止损', allIn: true, minNotionalPct: 0.004,
+      desc: 'EMA8/21 金叉（RSI14<82）满仓入场，再次金叉且浮盈则顺势加仓（最多 2 次）；死叉 / RSI>84 / 跌破均价−2.2ATR / 自最高价回撤 12% 任一触发即清仓，卖出后冷却 16 根 4H（约 2.7 天）再入场。' },
     { id: 'trend_50_3',  name: '趋势+移动止损 50/3ATR', family: '趋势', tag: '趋势', gen: wTrend(50, 3), params: 'EMA50 / 3×ATR 追踪',
       desc: '站上 EMA50 进场，回撤 3 个 ATR 才离场，让利润奔跑。' },
     { id: 'trend_100_4', name: '趋势+移动止损 100/4ATR', family: '趋势', tag: '趋势', gen: wTrend(100, 4), params: 'EMA100 / 4×ATR 追踪',
@@ -364,17 +377,60 @@
     var cash = capital, pos = 0;
     var eq = new Float64Array(n);
     var trades = [];
-    var minNotional = capital * 0.02;
+    var minNotional = capital * (opt.minNotionalPct || 0.02);
+    var rebalPct = opt.rebalPct || 0.03;
 
+    var lvlPrev = 0;
     for (var i = 0; i < n; i++) {
       var px = candles[i].o || candles[i].c;
       if (i > 0 && px > 0) {
         var w = Math.max(0, Math.min(1, weights[i - 1] || 0));
+        if (opt.allIn) {
+          /* 全进全出模式：目标 0 一次卖光；从空仓建仓用 98% 现金；
+             仓位等级上调（顺势加仓）用剩余现金一半 */
+          if (w === 0 && pos > 0) {
+            var sp = px * (1 - slip), gnot = pos * sp, gfee = gnot * fee;
+            cash += gnot - gfee;
+            trades.push({ t: candles[i].t, side: 'sell', price: sp, qty: pos, notional: gnot, fee: gfee });
+            pos = 0;
+          } else if (w > 0 && pos === 0) {
+            var budget0 = cash * 0.98;
+            var bp = px * (1 + slip);
+            var q0 = budget0 / (bp * (1 + fee));
+            if (q0 > 0) {
+              var n0 = q0 * bp, c0 = n0 * fee;
+              cash -= n0 + c0; pos += q0;
+              trades.push({ t: candles[i].t, side: 'buy', price: bp, qty: q0, notional: n0, fee: c0 });
+            }
+          } else if (w > 0 && pos > 0 && w > lvlPrev + 1e-9) {
+            var budget1 = cash * 0.5;
+            var bp1 = px * (1 + slip);
+            var q1 = budget1 / (bp1 * (1 + fee));
+            if (q1 > 0 && q1 * bp1 > minNotional) {
+              var n1 = q1 * bp1, c1 = n1 * fee;
+              cash -= n1 + c1; pos += q1;
+              trades.push({ t: candles[i].t, side: 'buy', price: bp1, qty: q1, notional: n1, fee: c1 });
+            }
+          }
+          lvlPrev = w;
+          eq[i] = cash + pos * candles[i].c;
+          continue;
+        }
+        // 目标清仓时一次性卖光，避免跳空/取整造成的分笔零卖
+        if (w === 0 && pos > 0) {
+          var clrPx = px * (1 - slip);
+          var g2 = pos * clrPx, f2 = g2 * fee;
+          cash += g2 - f2;
+          trades.push({ t: candles[i].t, side: 'sell', price: clrPx, qty: pos, notional: g2, fee: f2 });
+          pos = 0;
+          eq[i] = cash;
+          continue;
+        }
         var equity = cash + pos * px;
         var target = w * equity;
         var cur = pos * px;
         var d = target - cur;
-        if (Math.abs(d) > Math.max(minNotional, equity * 0.03)) {
+        if (Math.abs(d) > Math.max(minNotional, equity * rebalPct)) {
           if (d > 0) {
             var buyPx = px * (1 + slip);
             var qty = Math.min(d / buyPx, cash / (buyPx * (1 + fee)));
@@ -515,7 +571,8 @@
       RULES.forEach(function (rule) {
         var weights;
         try { weights = rule.gen(candles); } catch (e) { weights = candles.map(function () { return 0; }); }
-        var run = runSeries(candles, weights, { capital: capital, fee: fee, slip: slip });
+        var run = runSeries(candles, weights, { capital: capital, fee: fee, slip: slip,
+          rebalPct: rule.rebalPct, minNotionalPct: rule.minNotionalPct, allIn: rule.allIn });
         var closed = roundTrips(run.trades);
         runs.push({ rule: rule, run: run, closed: closed });
       });
