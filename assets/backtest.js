@@ -485,6 +485,9 @@
         runs.push({ rule: rule, run: run, closed: closed });
       });
 
+      var tradesByRule = {};
+      runs.forEach(function (r) { tradesByRule[r.rule.id] = r.run.trades.slice(-400); });
+
       var winStats = {};
       WINDOWS.forEach(function (w) {
         var t0 = endT - w.days * DAY;
@@ -553,7 +556,8 @@
         curve: downsample(bestOverall ? bestOverall.run.eq : [], 240),
         curveT: downsample(candles.map(function (c) { return c.t; }), 240),
         lastClose: candles[n - 1].c,
-        bestTrades: bestOverall ? bestOverall.run.trades.slice(-40).reverse() : []
+        bestTrades: bestOverall ? bestOverall.run.trades.slice(-40).reverse() : [],
+        tradesByRule: tradesByRule
       };
     });
 
@@ -579,6 +583,44 @@
     });
 
     result.ranking.forEach(function (r, i) { r.rank = i + 1; });
+
+    /* ---- 统一策略：五币共用同一条规则（五币 × 五区间加权 perf 平均最优） ---- */
+    var uni = null;
+    var pinned = options.ruleId ? RULES.filter(function (r) { return r.id === options.ruleId; })[0] : null;
+    (pinned ? [pinned] : RULES).forEach(function (rule) {
+      var sc = 0, ws = 0;
+      WINDOWS.forEach(function (w) {
+        var sum = 0, cnt = 0;
+        Object.keys(result.symbols).forEach(function (sym) {
+          var row = result.symbols[sym].windows[w.id].rows.filter(function (x) { return x.id === rule.id; })[0];
+          if (row) { sum += row.perf; cnt++; }
+        });
+        if (cnt) { sc += (sum / cnt) * w.weight; ws += w.weight; }
+      });
+      var score = ws ? sc / ws : -999;
+      if (!uni || score > uni.score) {
+        uni = { id: rule.id, name: rule.name, family: rule.family, params: rule.params, desc: rule.desc, score: score };
+      }
+    });
+    result.unified = uni;
+    if (uni) {
+      Object.keys(result.symbols).forEach(function (sym) {
+        var d = result.symbols[sym];
+        d.unifiedWindows = {};
+        var sc = 0, ws = 0;
+        WINDOWS.forEach(function (w) {
+          var row = d.windows[w.id].rows.filter(function (x) { return x.id === uni.id; })[0];
+          d.unifiedWindows[w.id] = row || null;
+          if (row) { sc += row.perf * w.weight; ws += w.weight; }
+        });
+        d.unifiedComposite = ws ? sc / ws : 0;
+      });
+      result.ranking.forEach(function (r) {
+        var d = result.symbols[r.sym];
+        r.unifiedWindows = d.unifiedWindows;
+        r.unifiedComposite = d.unifiedComposite;
+      });
+    }
 
     // 规则维度排名（跨币种平均）
     result.ruleRanking = WINDOWS.reduce(function (acc, w) {
