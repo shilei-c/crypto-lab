@@ -199,7 +199,7 @@
     var show = all.slice(-80).reverse();
 
     var note = $('#tradeNote');
-    if (note) note.textContent = '统一策略：' + uniName() + ' · ' + WIN_LABEL[w];
+    if (note) note.textContent = '统一策略：' + uniName() + ' · ' + WIN_LABEL[w] + ' · 交易 ' + roundsOf(all) + ' 次';
 
     if (!show.length) {
       body.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:22px;color:var(--sub)">该区间内没有成交（统一策略在 ' + S.trSym + ' 上没有触发信号）</td></tr>';
@@ -219,9 +219,10 @@
     var foot = $('#tradeFoot');
     if (foot) {
       var sellN = roundsOf(all);
-      foot.textContent = '本区间共 ' + all.length + ' 笔成交（买入 ' + buy + ' / 卖出 ' + sellN + '）＝ ' + sellN + ' 次交易' +
-        (all.length > 80 ? '，仅列最近 80 笔；' : '；') +
-        '总览「交易次数」即卖出/平仓次数，与本表完全同一份数据；成交价含 0.05% 滑点、手续费单边 0.1%，时间为北京时间。';
+      foot.textContent = '本区间交易 ' + sellN + ' 次（与上方总览「交易次数」同口径：一次清仓＝1 次），对应 ' + all.length +
+        ' 笔成交：买入 ' + buy + ' 笔、卖出 ' + sellN + ' 笔' +
+        (all.length > 80 ? '；表格仅列最近 80 笔。' : '。') +
+        '成交价含 0.05% 滑点、手续费单边 0.1%，时间为北京时间。';
     }
   }
 
