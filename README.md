@@ -4,6 +4,10 @@ CORE / MERL / STX / BABY / MMT 五个币种的规则自动回测站：欧易真�
 
 纯静态页面，无需服务器、无需安装包——双击 `index.html` 就能跑，部署到任何静态托管也只要拖一个文件夹。
 
+> **线上地址（已发布）**：<https://shilei-c.github.io/crypto-lab/>
+> 手机 / 电脑浏览器直接打开，无需安装任何东西。仓库：`shilei-c/crypto-lab`，托管在 GitHub Pages（免费）。
+> 日常维护只有一个动作：**往 `main` 分支提交，`.github/workflows/deploy.yml` 自动重新发布**，约 1 分钟生效。
+
 ---
 
 ## 1. 它做了什么
