@@ -278,6 +278,39 @@
     };
   }
 
+
+  /* 攻守兼备：EMA8/21 金叉满仓入场，顺势加仓；
+     2.2×ATR 移动止损 + 12% 移动止损锁定利润；卖出后冷却约 2.7 天 */
+  function wGuard(f, s, atrMult, trailPct, cdBars, addUp) {
+    return function (candles) {
+      var closes = candles.map(function (c) { return c.c; });
+      var ef = ema(closes, f), es = ema(closes, s);
+      var atr = atrCalc(candles, 14);
+      var w = new Array(candles.length).fill(0);
+      var pos = 0, entry = 0, peak = 0, cd = 0;
+      for (var i = 0; i < candles.length; i++) {
+        if (!ef[i] || !es[i] || !atr[i]) { w[i] = 0; continue; }
+        if (cd > 0) cd--;
+        if (pos > 0) {
+          peak = Math.max(peak, closes[i]);
+          var stopAtr = peak - atrMult * atr[i];
+          var stopTrail = peak >= entry * (1 + trailPct) ? peak * (1 - trailPct) : -Infinity;
+          if (closes[i] <= Math.max(stopAtr, stopTrail)) {
+            pos = 0; w[i] = 0; cd = cdBars; continue;
+          }
+          if (pos < 1 && closes[i] > entry * addUp && ef[i] > es[i]) pos = 1; // 顺势加仓
+          w[i] = pos;
+        } else {
+          var crossed = i > 0 && ef[i - 1] !== null && es[i - 1] !== null &&
+            ef[i - 1] <= es[i - 1] && ef[i] > es[i];
+          if (crossed && cd === 0) { pos = 0.75; entry = closes[i]; peak = closes[i]; w[i] = pos; }
+          else w[i] = 0;
+        }
+      }
+      return w;
+    };
+  }
+
   /* ================= 规则清单（含参数变体） ================= */
   var RULES = [
     { id: 'bh',      name: '买入持有',            family: '基准', tag: '基准', gen: wBH, params: '—',
@@ -316,6 +349,8 @@
       desc: '以 EMA100 为中枢，价格每偏离 1 个 ATR 调整 25% 仓位，越跌越买、越涨越卖。' },
     { id: 'grid_16',   name: 'ATR 均值网格 1.6',   family: '网格', tag: '网格', gen: wGrid(1.6), params: '±1.6 ATR 一档',
       desc: '档位更宽，仓位变化更缓，适合宽幅震荡。' },
+    { id: 'guard_8_21', name: '攻守兼备 8/21', family: '趋势', tag: '趋势', gen: wGuard(8, 21, 2.2, 0.12, 16, 1.06), params: 'EMA8/21 金叉 · 2.2ATR · 12% 移动止损',
+      desc: 'EMA8 上穿 EMA21 金叉满仓入场，浮盈 6% 顺势加满；2.2×ATR 移动止损 + 12% 移动止损锁定利润，卖出后冷却约 2.7 天再入场。' },
     { id: 'trend_50_3',  name: '趋势+移动止损 50/3ATR', family: '趋势', tag: '趋势', gen: wTrend(50, 3), params: 'EMA50 / 3×ATR 追踪',
       desc: '站上 EMA50 进场，回撤 3 个 ATR 才离场，让利润奔跑。' },
     { id: 'trend_100_4', name: '趋势+移动止损 100/4ATR', family: '趋势', tag: '趋势', gen: wTrend(100, 4), params: 'EMA100 / 4×ATR 追踪',
