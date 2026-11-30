@@ -168,7 +168,7 @@
     function step() {
       if (out.length >= need) return Promise.resolve(out);
       var url = 'https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=' + pair +
-        '&interval=1h&limit=1000&to=' + to;
+        '&interval=4h&limit=1000&to=' + to;
       return throttle()
         .then(function () { return fetchJSON(url, 15000); })
         .then(function (rows) {
@@ -204,7 +204,7 @@
 
     function step() {
       if (out.length >= need) return Promise.resolve(out);
-      var url = base + '/api/v5/market/history-candles?instId=' + inst + '&bar=1H&limit=100&after=' + (after - 1);
+      var url = base + '/api/v5/market/history-candles?instId=' + inst + '&bar=4H&limit=100&after=' + (after - 1);
       return throttle().then(function () { return sleep(reqGap); })
         .then(function () { return fetchJSON(url, 15000); })
         .then(function (j) {
@@ -226,7 +226,7 @@
   }
 
   /* ---------------- 缓存 ---------------- */
-  var CACHE_PREFIX = 'mkt:candles:v3:';
+  var CACHE_PREFIX = 'mkt:candles:v4:';
 
   function readCache(sym) {
     try {
@@ -335,7 +335,7 @@
    *                     onStatus(msg), onProgress(done,total), quotesOnly:false }
    */
 
-  /* ---------------- 周期聚合：1H 原始 K 线 → 4H ---------------- */
+  /* ---------------- 周期兜底：任何来源的 K 线统一对齐到 4H ---------------- */
   var AGG_MS = 4 * 3600 * 1000;
   function to4H(rows) {
     if (!rows || !rows.length) return rows;
@@ -359,7 +359,7 @@
   function loadAll(o) {
     o = o || {};
     var months = o.months || 12;
-    var need = Math.ceil(months * 30 * 24) + 48;
+    var need = Math.ceil(months * 30 * 6) + 24;   // 12 个月 4H 约 2190 根
     var srcInfo = { id: '', label: '', proxy: o.proxy || '' };
 
     return detectSource(o.prefSource, o.proxy).then(function (src) {
