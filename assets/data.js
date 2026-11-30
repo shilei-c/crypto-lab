@@ -334,6 +334,28 @@
    * @param {Object} o { prefSource:'auto|okx|proxy|gate', proxy:'', months:12, forceFull:false,
    *                     onStatus(msg), onProgress(done,total), quotesOnly:false }
    */
+
+  /* ---------------- 周期聚合：1H 原始 K 线 → 4H ---------------- */
+  var AGG_MS = 4 * 3600 * 1000;
+  function to4H(rows) {
+    if (!rows || !rows.length) return rows;
+    var out = [];
+    for (var i = 0; i < rows.length; i++) {
+      var c = rows[i];
+      var k = Math.floor(c.t / AGG_MS) * AGG_MS;
+      var last = out[out.length - 1];
+      if (last && last.t === k) {
+        if (c.h > last.h) last.h = c.h;
+        if (c.l < last.l) last.l = c.l;
+        last.c = c.c;
+        last.v = (last.v || 0) + (c.v || 0);
+      } else {
+        out.push({ t: k, o: c.o, h: c.h, l: c.l, c: c.c, v: c.v || 0 });
+      }
+    }
+    return out;
+  }
+
   function loadAll(o) {
     o = o || {};
     var months = o.months || 12;
@@ -415,6 +437,8 @@
       });
 
       return chain.then(function () {
+        // 统一把 1H 原始数据聚合成 4H，回测全部跑在 4 小时级别
+        Object.keys(candles).forEach(function (k) { candles[k] = to4H(candles[k]); });
         if (o.quotesOnly) return { source: srcInfo, candles: candles, quotes: {}, errors: errors };
         return fetchQuotes(src, base).then(function (quotes) {
           return { source: srcInfo, candles: candles, quotes: quotes, errors: errors, at: Date.now() };
@@ -452,6 +476,7 @@
     HOUR: HOUR,
     DAY: DAY,
     loadAll: loadAll,
+    to4H: to4H,
     detectSource: detectSource,
     fetchQuotes: fetchQuotes,
     stats: function () { return Stats.read(); },
