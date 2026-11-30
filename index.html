@@ -3,69 +3,150 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="description" content="CORE / MERL / STX / BABY / MMT 模拟交易回测实验室，接入欧易真实行情，自动统计多周期最佳规则与综合排名。">
-<title>模拟交易实验室 · 规则回测</title>
-<link rel="stylesheet" href="assets/style.css">
+<meta name="theme-color" content="#f5f5f7">
+<meta name="description" content="模拟交易实验室 · CORE / MERL / STX / BABY / MMT 五币，欧易真实行情，20 条规则自动回测">
+<title>模拟交易实验室 · 五币规则回测</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23ff9f0a'/><text x='50' y='68' font-size='46' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>CL</text></svg>">
+<link rel="stylesheet" href="assets/v2.css">
 </head>
 <body>
 <div class="app">
-
   <header class="topbar">
-    <div class="topbar-row">
+    <div class="topbar-inner">
       <div class="brand">
-        <h1>模拟交易实验室</h1>
-        <p class="sub">CORE · MERL · STX · BABY · MMT<span class="sep">|</span>规则自动回测</p>
+        <div class="brand-logo">CL</div>
+        <div>
+          <div class="brand-title">模拟交易实验室</div>
+          <div class="brand-sub">CORE · MERL · STX · BABY · MMT · 20 条规则回测</div>
+        </div>
       </div>
-      <button class="icon-btn" id="btnRefresh" aria-label="刷新行情">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
-      </button>
-    </div>
-    <div class="status-strip" id="statusStrip">
-      <span class="dot" id="statusDot"></span>
-      <span id="statusText">正在连接行情…</span>
+      <div class="top-actions">
+        <div id="sourceBadge" class="source-badge"><span class="dot"></span><span id="sourceText">连接中…</span></div>
+        <button id="refreshBtn" class="icon-btn" title="刷新数据" aria-label="刷新数据">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 1 0-2.3 6M20 4v7h-7"/></svg>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main id="view" class="view">
-    <section class="skeleton-wrap">
-      <div class="skel-card"></div>
-      <div class="skel-card"></div>
-      <div class="skel-card"></div>
+  <main class="container">
+    <section class="card ticker-card" id="ticker">
+      <div class="ticker-item"><div class="pair-name">CORE / USDT</div><div class="pair-sub">加载中…</div><div class="ticker-price">—</div><div class="ticker-change">—</div></div>
+      <div class="ticker-item"><div class="pair-name">MERL / USDT</div><div class="pair-sub">加载中…</div><div class="ticker-price">—</div><div class="ticker-change">—</div></div>
+      <div class="ticker-item"><div class="pair-name">STX / USDT</div><div class="pair-sub">加载中…</div><div class="ticker-price">—</div><div class="ticker-change">—</div></div>
+      <div class="ticker-item"><div class="pair-name">BABY / USDT</div><div class="pair-sub">加载中…</div><div class="ticker-price">—</div><div class="ticker-change">—</div></div>
+      <div class="ticker-item"><div class="pair-name">MMT / USDT</div><div class="pair-sub">加载中…</div><div class="ticker-price">—</div><div class="ticker-change">—</div></div>
     </section>
+
+    <div class="status-bar" id="statusBar" hidden>
+      <span id="statusText">采集中…</span>
+      <span class="bar"><i id="statusFill"></i></span>
+    </div>
+
+    <section class="section-head">
+      <div>
+        <h2>策略收益总览</h2>
+        <p class="section-sub">五币并列 · 20 条规则同数据横评 · 含 0.1% 手续费 + 0.05% 滑点 · 区间收益＝期末权益 ÷ 期初权益 − 1</p>
+      </div>
+    </section>
+    <div class="segmented" id="winTabs"></div>
+
+    <section class="card">
+      <div class="card-head">
+        <h3>持币不动 vs 区间回测</h3>
+        <span class="muted-note">五币等权平均 · 点行切换区间</span>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table" id="cmpTable">
+          <thead>
+            <tr><th>区间</th><th>持币不动</th><th>最稳规则</th><th class="hide-m">最优规则</th><th>领先</th></tr>
+          </thead>
+          <tbody id="cmpBody"><tr><td colspan="5" style="text-align:center;padding:20px;color:var(--sub)">回测计算中…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="foot-note">
+        「持币不动」＝ 区间首根开盘全仓买入、持有到期末；「最稳规则」＝ 参数贯穿五个区间都靠前的那条，可实盘复现；「最优规则」＝ 同一区间 20 条规则里收益最高的那条，事后视角，只当上限参考。领先＝最优规则 − 持币不动。
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h3 id="tableTitle">回测结果</h3>
+        <span id="dataNote" class="muted-note">加载中</span>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr><th>币种 / 最稳规则</th><th>区间收益</th><th>持币不动</th><th class="hide-m">超额</th><th class="hide-m">最大回撤</th><th class="hide-m">成交</th><th>排名</th></tr>
+          </thead>
+          <tbody id="resultBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h3>五币综合榜</h3>
+        <span class="muted-note">收益为主 · 回撤打折 · 五区间加权</span>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr><th>排名</th><th>币种</th><th>1周</th><th>1月</th><th>3月</th><th class="hide-m">6月</th><th class="hide-m">12月</th><th>综合分</th></tr>
+          </thead>
+          <tbody id="scoreBody"></tbody>
+        </table>
+      </div>
+      <div class="foot-note">
+        每格为该币「最稳规则」在该区间的收益。综合分＝收益% − 0.55×|回撤%| + 交易次数加成，按 7日 10% / 1月 15% / 3月 25% / 6月 25% / 12月 25% 加权——一条参数贯穿五个区间，避免每个区间事后挑最优的选择偏差。
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="card-head">
+        <h3>币价走势（区间起点＝100）</h3>
+      </div>
+      <p class="chart-hint">同一区间内五币归一化走势，看谁在跌谁在涨；图例为当前价格。</p>
+      <div class="legend" id="chartLegend"></div>
+      <div class="chart-wrap"><canvas id="priceChart"></canvas></div>
+    </section>
+
+    <section class="section-head">
+      <div>
+        <h2>规则库</h2>
+        <p class="section-sub" id="rulesSub">20 条规则在当前区间的表现 · 只做多 · 信号收盘确认、下一根开盘成交</p>
+      </div>
+    </section>
+    <section class="card" id="ruleList">
+      <div class="skeleton-card"><div class="sk" style="width:60%"></div><div class="sk" style="width:80%;margin-top:10px"></div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h3>数据来源与自动采集</h3></div>
+      <div class="foot-note" style="border-top:0">
+        <p style="margin:0 0 8px">最新一次采集：<b id="dataStamp">—</b></p>
+        <p style="margin:0 0 8px">数据链路：GitHub Actions 每 15 分钟抓取欧易 OKX 现货行情与 1 小时 K 线并存盘，页面直接读云端文件；海外节点另有一套 Cloudflare Worker 边缘采集，互为备份。</p>
+        <p style="margin:0">口径：1 小时 K 线，最长 12 个月；只做多、不加杠杆；信号在 K 线收盘确认、下一根开盘成交。历史回测不代表未来表现，不构成投资建议。</p>
+      </div>
+    </section>
+
+    <div class="disclaimer">本页面为教学与演示用途的模拟交易系统，所有资金均为虚拟。行情来自公开数据源，回测结果不代表未来表现，不构成任何投资建议。</div>
   </main>
-
-  <nav class="tabbar" id="tabbar">
-    <button class="tab is-active" data-view="rank">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21V9m4 12V3m4 18v-8"/></svg>
-      <span>总榜</span>
-    </button>
-    <button class="tab" data-view="window">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
-      <span>区间回测</span>
-    </button>
-    <button class="tab" data-view="rules">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-      <span>规则库</span>
-    </button>
-    <button class="tab" data-view="settings">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.5-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/></svg>
-      <span>设置</span>
-    </button>
-  </nav>
-
+  <footer class="footer">模拟交易实验室 · 纯静态 · 数据每 15 分钟自动刷新</footer>
 </div>
 
 <div class="sheet-mask" id="sheetMask"></div>
-<div class="sheet" id="sheet"></div>
-
-<div class="toast" id="toast"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet-grab"></div>
+  <div class="sheet-head">
+    <div class="sheet-title" id="sheetTitle">详情</div>
+    <button class="sheet-close" id="sheetClose" aria-label="关闭">✕</button>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
+</div>
 
 <script src="assets/data.js"></script>
 <script src="assets/backtest.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/v2.js"></script>
 </body>
 </html>
