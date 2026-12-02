@@ -31,15 +31,15 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           # workflow_run 触发时默认取触发那次运行的旧提交，这里固定取最新 main
           ref: main
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
 
       # 打包：失败不直接判死，交给后面的补跑逻辑
       - id: upload
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         continue-on-error: true
         with:
           path: .
@@ -47,7 +47,7 @@ jobs:
       # 首次部署：GitHub 偶发"找不到 github-pages 产物"，这里先不让整个 run 变红
       - id: deployment
         if: steps.upload.outcome == 'success'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         continue-on-error: true
 
       # 失败 → 等 20 秒触发一次全新 run（重新打包上传，绕开产物偶发丢失），本 run 不报错
