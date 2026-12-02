@@ -324,14 +324,185 @@
     };
   }
 
+  /* ================= 体积均量：前 p 根的均值（不含当根） ================= */
+  function volPreAvg(candles, p) {
+    var out = new Array(candles.length).fill(null);
+    var sum = 0;
+    for (var i = 0; i < candles.length; i++) {
+      if (i >= p) { out[i] = sum / p; sum -= candles[i - p].v; }
+      sum += candles[i].v;
+    }
+    return out;
+  }
+
+  /* ================= 日线 EMA：每根 4H 上的「日线收盘 / 日线EMA / EMA是否不下行」 =================
+     按 UTC 自然日聚合（与交易所日线口径一致），当天未走完时用当前 4H 收盘作为临时日线收盘，
+     与盘中看到的日线是同一个东西，不引入未来数据。 */
+  function dailyEma(candles, period) {
+    var n = candles.length;
+    var alpha = 2 / (period + 1);
+    var res = {
+      close: new Array(n).fill(null),
+      ema: new Array(n).fill(null),
+      up: new Array(n).fill(false)
+    };
+    var dClose = [], dEma = [], curDay = null, lastEma = null;
+    for (var i = 0; i < n; i++) {
+      var d = Math.floor(candles[i].t / DAY);
+      var px = candles[i].c;
+      if (d !== curDay) { curDay = d; dClose.push(px); dEma.push(null); }
+      else { dClose[dClose.length - 1] = px; }
+
+      var k = dClose.length - 1;
+      var prev = k > 0 ? dEma[k - 1] : null;
+      var e = prev === null ? px : prev * (1 - alpha) + px * alpha;
+      dEma[k] = e;
+
+      res.close[i] = px;
+      // 至少 period 个交易日才认这条日线 EMA
+      res.ema[i] = dClose.length >= period ? e : null;
+      res.up[i] = lastEma !== null && dClose.length >= period && e >= lastEma - 1e-12;
+      lastEma = e;
+    }
+    return res;
+  }
+
+  /* ================= RSI 顶背离：收盘创近 look 根新高，但 RSI 低于上一次创新高时的 RSI ================= */
+  function topDivergence(closes, rs, i, look) {
+    if (i < look * 2 || rs[i] === null) return false;
+    var mx = -Infinity, j, k;
+    for (j = i - look; j < i; j++) if (closes[j] > mx) mx = closes[j];
+    if (closes[i] < mx) return false;          // 当根没创近 look 根新高
+    for (j = i - 1; j >= i - look * 2; j--) {
+      if (rs[j] === null) continue;
+      var m2 = -Infinity;
+      for (k = Math.max(0, j - look); k < j; k++) if (closes[k] > m2) m2 = closes[k];
+      if (closes[j] >= m2) return rs[i] < rs[j] - 1; // 上一处高点的 RSI 更高 → 背离
+    }
+    return false;
+  }
+
+  /* ================= 统一策略 v2：自适应仓位版 =================
+     入场（4H 收盘全部成立，下一根开盘成交）：
+       ① 4H 收盘 EMA8 上穿 EMA21，且 RSI14 < 72
+       ② 日线收盘价站上日线 EMA21，且日线 EMA21 不下行
+       ③ 金叉当根成交量 ≥ 前 20 根 4H 均量 × 1.3
+       ④ 再入场闸门：距上次卖出 ≥ 16 根 4H，且（RSI14 回落至 55 以下 或 收盘站上 EMA21 满 2 根）
+     仓位：min(100%, 8% ÷ (2.2×ATR14 ÷ 价格))，单笔风险敞口 ≤ 总资金 8%
+     离场（任一，4H 收盘确认，下一根开盘成交）：
+       死叉 / RSI14>88 / 收盘跌破 均价−2.2×ATR / 收盘跌破 持仓期最高收盘×(1−max(12%, 2.2×ATR÷最高价))
+       浮盈 >20% 后移动止损收紧至 10%；RSI 顶背离且收盘跌破 EMA8 → 减半仓
+     止损线：入场即锁定（入场价−2.2ATR），此后只上移不下移；全程只认 4H 收盘价，盘中穿刺不计。
+  */
+  function simGuard(candles, opt) {
+    var n = candles.length;
+    var fee = opt.fee, slip = opt.slip, capital = opt.capital;
+    var AT = 2.2, TRAIL = 0.12, TIGHT = 0.10, TIGHT_AFTER = 0.20;
+    var CD = 16, RSI_IN = 72, RSI_OUT = 88, VOL_MULT = 1.3, RISK = 0.08, RSI_RE = 55, ABOVE_BARS = 2;
+
+    var closes = candles.map(function (c) { return c.c; });
+    var ef = ema(closes, 8), es = ema(closes, 21), rs = rsi(closes, 14);
+    var atr = atrCalc(candles, 14);
+    var dv = dailyEma(candles, 21);
+    var vma = volPreAvg(candles, 20);
+
+    var eq = new Float64Array(n);
+    var trades = [];
+    var cash = capital, pos = 0, avg = 0, stopLine = 0, peakClose = 0;
+    var cd = 0, halfDone = false, aboveCnt = 0, pending = null;
+
+    for (var i = 0; i < n; i++) {
+      var op = candles[i].o || candles[i].c;
+
+      /* 1) 先执行上一根收盘给出的指令（本根开盘价） */
+      if (pending && op > 0) {
+        if (pending.type === 'buy') {
+          var bp = op * (1 + slip);
+          var budget = Math.min(cash, pending.notional);
+          var q = budget / (bp * (1 + fee));
+          if (q > 0 && budget > capital * 0.002) {
+            var bc = q * bp * fee;
+            cash -= q * bp + bc;
+            var wasFlat = pos <= 1e-12;
+            pos += q;
+            avg = wasFlat ? bp : (avg * (pos - q) + bp * q) / pos;
+            if (wasFlat) {
+              stopLine = bp - AT * pending.atr;   // 止损入场即锁定
+              peakClose = pending.peak0;
+              halfDone = false;
+            }
+            trades.push({ t: candles[i].t, side: 'buy', price: bp, qty: q, notional: q * bp, fee: bc, reason: pending.reason });
+          }
+        } else if (pending.type === 'sell') {
+          var sp = op * (1 - slip);
+          var sq = pending.all ? pos : Math.min(pos, pos * pending.frac);
+          if (sq > 0) {
+            var sn = sq * sp, sf = sn * fee;
+            cash += sn - sf;
+            pos -= sq;
+            trades.push({ t: candles[i].t, side: 'sell', price: sp, qty: sq, notional: sn, fee: sf, reason: pending.reason });
+            if (pending.all || pos <= 1e-12) {
+              pos = 0; avg = 0; stopLine = 0; peakClose = 0; halfDone = false;
+              cd = CD;
+            } else {
+              halfDone = true;
+            }
+          }
+        }
+        pending = null;
+      }
+
+      /* 2) 收盘评估 */
+      if (i > 0) {
+        if (cd > 0) cd--;
+        if (es[i] !== null) aboveCnt = closes[i] > es[i] ? aboveCnt + 1 : 0;
+
+        if (pos > 0) {
+          var px = closes[i];
+          if (px > peakClose) peakClose = px;
+          var pnl = avg > 0 ? px / avg - 1 : 0;
+          var trail = pnl > TIGHT_AFTER ? TIGHT : Math.max(TRAIL, AT * atr[i] / peakClose);
+          var lineTrail = peakClose * (1 - trail);
+          var lineAtr = avg - AT * atr[i];
+          if (lineTrail > stopLine) stopLine = lineTrail;   // 只上移
+          if (lineAtr > stopLine) stopLine = lineAtr;
+          var death = ef[i - 1] !== null && es[i - 1] !== null && ef[i - 1] >= es[i - 1] && ef[i] < es[i];
+          var why = null;
+          if (death) why = 'death';
+          else if (rs[i] !== null && rs[i] > RSI_OUT) why = 'rsi';
+          else if (px < stopLine) why = 'stop';
+          if (why) {
+            pending = { type: 'sell', all: true, reason: why };
+          } else if (!halfDone && rs[i] !== null && ef[i] !== null && px < ef[i] && topDivergence(closes, rs, i, 20)) {
+            pending = { type: 'sell', frac: 0.5, reason: 'divergence' };
+          }
+        } else {
+          var golden = ef[i - 1] !== null && es[i - 1] !== null && ef[i - 1] <= es[i - 1] && ef[i] > es[i];
+          var volOK = vma[i] !== null && candles[i].v >= vma[i] * VOL_MULT;
+          var dayOK = dv.ema[i] !== null && dv.close[i] > dv.ema[i] && dv.up[i];
+          var gate = cd === 0 && (rs[i] < RSI_RE || aboveCnt >= ABOVE_BARS);
+          if (golden && rs[i] !== null && rs[i] < RSI_IN && volOK && dayOK && gate && atr[i] !== null) {
+            var unitRisk = AT * atr[i] / closes[i];      // 每 1 元仓位的风险比例
+            var frac = unitRisk > 0 ? Math.min(1, RISK / unitRisk) : 1;
+            pending = { type: 'buy', notional: cash * frac, atr: atr[i], peak0: closes[i], reason: 'golden' };
+          }
+        }
+      }
+
+      eq[i] = cash + pos * closes[i];
+    }
+    return { eq: eq, trades: trades, finalEq: eq[n - 1], capital: capital };
+  }
+
   /* ================= 规则清单（含参数变体） ================= */
   var RULES = [
     /* 基准：买入持有（只用于「持币不动」对照，不在规则库展示） */
     { id: 'bh', name: '买入持有', family: '基准', tag: '基准', gen: wBH, params: '—', hidden: true,
       desc: '区间首根开盘全仓买入、一直持有到期末，作为对照基准。' },
-    /* 唯一在跑的策略 */
-    { id: 'guard_8_21', name: '攻守兼备 8/21', family: '趋势', tag: '趋势', gen: wGuard(8, 21, 2.2, 0.12, 16, 1.01, 2), params: 'EMA8/21 金叉 · 2.2ATR · 12% 移动止损', allIn: true, minNotionalPct: 0.004,
-      desc: 'EMA8/21 金叉（RSI14<82）满仓入场，再次金叉且浮盈则顺势加仓（最多 2 次）；死叉 / RSI>84 / 跌破均价−2.2ATR / 自最高价回撤 12% 任一触发即清仓，卖出后冷却 16 根 4H（约 2.7 天）再入场。' }
+    /* 唯一在跑的策略：自适应仓位版（sim 走独立撮合，支持分批减仓与棘轮止损） */
+    { id: 'guard_8_21', name: '攻守兼备 8/21', family: '趋势', tag: '趋势', sim: simGuard,
+      params: 'EMA8/21 金叉 · RSI<72 · 日线过滤 · 量能 1.3× · 自适应仓位 · 2.2ATR/12% 棘轮止损',
+      desc: '入场：4H 收盘 EMA8 上穿 EMA21 且 RSI14<72，日线收盘站上日线 EMA21 且 EMA21 不下行，金叉当根成交量≥前 20 根 4H 均量 1.3 倍；仓位=min(100%, 8%÷(2.2×ATR÷价格))，单笔风险≤总资金 8%。离场：死叉 / RSI14>88 / 收盘跌破均价−2.2ATR / 收盘跌破持仓期最高收盘×(1−max(12%,2.2ATR÷最高价))，任一即清仓；浮盈>20% 后移动止损收紧至 10%；RSI 顶背离且收盘跌破 EMA8 减半仓。卖出后冷却 16 根 4H，且 RSI14<55 或收盘站上 EMA21 满 2 根才可再入场；止损入场即锁定、只上移不下移，全程只认 4H 收盘价。' }
   ];
 
   /* ================= 撮合引擎 ================= */
@@ -533,10 +704,19 @@
 
       var runs = [];
       RULES.forEach(function (rule) {
-        var weights;
-        try { weights = rule.gen(candles); } catch (e) { weights = candles.map(function () { return 0; }); }
-        var run = runSeries(candles, weights, { capital: capital, fee: fee, slip: slip,
-          rebalPct: rule.rebalPct, minNotionalPct: rule.minNotionalPct, allIn: rule.allIn });
+        var run;
+        try {
+          if (rule.sim) {
+            run = rule.sim(candles, { capital: capital, fee: fee, slip: slip });
+          } else {
+            var weights = rule.gen(candles);
+            run = runSeries(candles, weights, { capital: capital, fee: fee, slip: slip,
+              rebalPct: rule.rebalPct, minNotionalPct: rule.minNotionalPct, allIn: rule.allIn });
+          }
+        } catch (e) {
+          var flat = new Float64Array(candles.length).fill(capital);
+          run = { eq: flat, trades: [], finalEq: capital, capital: capital };
+        }
         var closed = roundTrips(run.trades);
         runs.push({ rule: rule, run: run, closed: closed });
       });
