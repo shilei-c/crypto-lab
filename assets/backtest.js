@@ -397,19 +397,18 @@
   function simGuard(candles, opt) {
     var n = candles.length;
     var fee = opt.fee, slip = opt.slip, capital = opt.capital;
-    var AT = 2.2, TRAIL = 0.12, TIGHT = 0.10, TIGHT_AFTER = 0.20;
-    var CD = 16, RSI_IN = 72, RSI_OUT = 88, VOL_MULT = 1.3, RISK = 0.08, RSI_RE = 55, ABOVE_BARS = 2;
+    var AT = 2.6, TRAIL = 0.12, TIGHT = 0.10, TIGHT_AFTER = 0.20;
+    var CD = 16, RSI_IN = 72, RSI_OUT = 84, RISK = 0.12, RSI_RE = 55, ABOVE_BARS = 1;
+    var TP_ATR = 4, TP_FRAC = 0.5;   // 浮盈达 4×ATR 减半仓止盈（每次持仓只做一次）
 
     var closes = candles.map(function (c) { return c.c; });
     var ef = ema(closes, 8), es = ema(closes, 21), rs = rsi(closes, 14);
     var atr = atrCalc(candles, 14);
-    var dv = dailyEma(candles, 21);
-    var vma = volPreAvg(candles, 20);
 
     var eq = new Float64Array(n);
     var trades = [];
     var cash = capital, pos = 0, avg = 0, stopLine = 0, peakClose = 0;
-    var cd = 0, halfDone = false, aboveCnt = 0, pending = null;
+    var cd = 0, halfDone = false, aboveCnt = 0, pending = null, tpDone = false;
 
     for (var i = 0; i < n; i++) {
       var op = candles[i].o || candles[i].c;
@@ -430,6 +429,7 @@
               stopLine = bp - AT * pending.atr;   // 止损入场即锁定
               peakClose = pending.peak0;
               halfDone = false;
+              tpDone = false;
             }
             trades.push({ t: candles[i].t, side: 'buy', price: bp, qty: q, notional: q * bp, fee: bc, reason: pending.reason });
           }
@@ -442,7 +442,7 @@
             pos -= sq;
             trades.push({ t: candles[i].t, side: 'sell', price: sp, qty: sq, notional: sn, fee: sf, reason: pending.reason });
             if (pending.all || pos <= 1e-12) {
-              pos = 0; avg = 0; stopLine = 0; peakClose = 0; halfDone = false;
+              pos = 0; avg = 0; stopLine = 0; peakClose = 0; halfDone = false; tpDone = false;
               cd = CD;
             } else {
               halfDone = true;
@@ -473,15 +473,14 @@
           else if (px < stopLine) why = 'stop';
           if (why) {
             pending = { type: 'sell', all: true, reason: why };
-          } else if (!halfDone && rs[i] !== null && ef[i] !== null && px < ef[i] && topDivergence(closes, rs, i, 20)) {
-            pending = { type: 'sell', frac: 0.5, reason: 'divergence' };
+          } else if (!tpDone && atr[i] !== null && px >= avg + TP_ATR * atr[i]) {
+            pending = { type: 'sell', frac: TP_FRAC, reason: 'takeProfit' };   // 分批止盈，剩余仓位继续跟
+            tpDone = true;
           }
         } else {
           var golden = ef[i - 1] !== null && es[i - 1] !== null && ef[i - 1] <= es[i - 1] && ef[i] > es[i];
-          var volOK = vma[i] !== null && candles[i].v >= vma[i] * VOL_MULT;
-          var dayOK = dv.ema[i] !== null && dv.close[i] > dv.ema[i] && dv.up[i];
           var gate = cd === 0 && (rs[i] < RSI_RE || aboveCnt >= ABOVE_BARS);
-          if (golden && rs[i] !== null && rs[i] < RSI_IN && volOK && dayOK && gate && atr[i] !== null) {
+          if (golden && rs[i] !== null && rs[i] < RSI_IN && gate && atr[i] !== null) {
             var unitRisk = AT * atr[i] / closes[i];      // 每 1 元仓位的风险比例
             var frac = unitRisk > 0 ? Math.min(1, RISK / unitRisk) : 1;
             pending = { type: 'buy', notional: cash * frac, atr: atr[i], peak0: closes[i], reason: 'golden' };
@@ -501,8 +500,8 @@
       desc: '区间首根开盘全仓买入、一直持有到期末，作为对照基准。' },
     /* 唯一在跑的策略：自适应仓位版（sim 走独立撮合，支持分批减仓与棘轮止损） */
     { id: 'guard_8_21', name: '攻守兼备 8/21', family: '趋势', tag: '趋势', sim: simGuard,
-      params: 'EMA8/21 金叉 · RSI<72 · 日线过滤 · 量能 1.3× · 自适应仓位 · 2.2ATR/12% 棘轮止损',
-      desc: '入场：4H 收盘 EMA8 上穿 EMA21 且 RSI14<72，日线收盘站上日线 EMA21 且 EMA21 不下行，金叉当根成交量≥前 20 根 4H 均量 1.3 倍；仓位=min(100%, 8%÷(2.2×ATR÷价格))，单笔风险≤总资金 8%。离场：死叉 / RSI14>88 / 收盘跌破均价−2.2ATR / 收盘跌破持仓期最高收盘×(1−max(12%,2.2ATR÷最高价))，任一即清仓；浮盈>20% 后移动止损收紧至 10%；RSI 顶背离且收盘跌破 EMA8 减半仓。卖出后冷却 16 根 4H，且 RSI14<55 或收盘站上 EMA21 满 2 根才可再入场；止损入场即锁定、只上移不下移，全程只认 4H 收盘价。' }
+      params: 'EMA8/21 金叉 · RSI<72 · 2.6ATR/12% 棘轮止损 · 12% 风险仓位 · 4ATR 减半止盈',
+      desc: '入场：4H 收盘 EMA8 上穿 EMA21 且 RSI14<72（不设量能与日线趋势门槛），仓位=min(100%, 12%÷(2.6×ATR14÷价格))、单笔风险≤总资金 12%。离场：死叉 / RSI14>84 / 收盘跌破均价−2.6ATR / 收盘跌破持仓期最高收盘×(1−max(12%,2.6ATR÷最高价))，任一即清仓；浮盈>20% 后移动止损收紧至 10%；浮盈达 4×ATR 先减半仓止盈，剩余仓位继续跟随。卖出后冷却 16 根 4H，且 RSI14<55 或收盘站上 EMA21 满 1 根才可再入场；止损入场即锁定、只上移不下移，全程只认 4H 收盘价。' }
   ];
 
   /* ================= 撮合引擎 ================= */
