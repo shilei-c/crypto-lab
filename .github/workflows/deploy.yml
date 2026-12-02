@@ -8,11 +8,17 @@ on:
     workflows: ["Collect OKX market data"]
     types: [completed]
   workflow_dispatch:
+    inputs:
+      retry_of:
+        description: "自动补跑标记，留空=首次运行"
+        required: false
+        default: ""
 
 permissions:
   contents: read
   pages: write
   id-token: write
+  actions: write # 失败后需要触发一次全新部署
 
 concurrency:
   group: pages
@@ -30,8 +36,35 @@ jobs:
           # workflow_run 触发时默认取触发那次运行的旧提交，这里固定取最新 main
           ref: main
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+
+      # 打包：失败不直接判死，交给后面的补跑逻辑
+      - id: upload
+        uses: actions/upload-pages-artifact@v3
+        continue-on-error: true
         with:
           path: .
+
+      # 首次部署：GitHub 偶发"找不到 github-pages 产物"，这里先不让整个 run 变红
       - id: deployment
+        if: steps.upload.outcome == 'success'
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      # 失败 → 等 20 秒触发一次全新 run（重新打包上传，绕开产物偶发丢失），本 run 不报错
+      - name: 自动补跑（触发全新部署）
+        if: (steps.upload.outcome != 'success' || steps.deployment.outcome != 'success') && github.event.inputs.retry_of != 'auto'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "::warning::首次部署没有成功，正在触发一次全新部署"
+          sleep 20
+          gh workflow run deploy.yml --ref main -f retry_of=auto \
+            || echo "触发补跑失败，下一次采集（不超过 15 分钟）会自动重新部署"
+          echo "已进入补跑流程，本 run 保持绿色，避免误告警"
+
+      # 补跑也失败 → 才真正报错并发邮件
+      - name: 补跑仍失败，需要人工排查
+        if: (steps.upload.outcome != 'success' || steps.deployment.outcome != 'success') && github.event.inputs.retry_of == 'auto'
+        run: |
+          echo "::error::自动补跑后部署仍然失败，请检查 Actions 或 Pages 状态"
+          exit 1
