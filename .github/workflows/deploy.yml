@@ -68,3 +68,4 @@ jobs:
         run: |
           echo "::error::自动补跑后部署仍然失败，请检查 Actions 或 Pages 状态"
           exit 1
+# token check 2026-12-02: fine-grained 写权限验证，逻辑未改动
