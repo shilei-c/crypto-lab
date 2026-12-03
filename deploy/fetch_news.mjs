@@ -169,7 +169,11 @@ const TERMS = [
   [/核心\s*区块链/gi, 'Core 区块链'],
   [/核心\s*链/gi, 'Core 链'],
   [/核心\s*代币/gi, 'CORE 代币'],
-  [/核心\s*币/gi, 'CORE']
+  [/核心\s*币/gi, 'CORE'],
+  [/债券曲线|绑定曲线|联合曲线|粘合曲线|结合曲线/g, 'bonding curve'],
+  [/迷因\s*币|迷因代币/g, 'meme 币'],
+  [/去中心化交易所@/g, '去中心化交易所 @'],
+  [/迷因发布平台/g, 'meme 发行平台']
 ];
 
 function postFix(s) {
