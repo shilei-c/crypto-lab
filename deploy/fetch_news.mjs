@@ -11,8 +11,8 @@ import path from 'node:path';
 const OUT = process.argv[2] || 'data/news.json';
 const KEEP = 5;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
-const BODY_CHARS = 1200;   // 中文正文上限
-const BODY_PARAS = 6;
+const BODY_CHARS = 1600;   // 中文正文上限
+const BODY_PARAS = 10;
 const TTL_DAYS = 45;       // 优先近 45 天
 const MAX_DAYS = 120;      // 兜底上限
 
@@ -26,7 +26,9 @@ const CRYPTO_FEEDS = [
 const GOOGLE_QUERIES = [
   'https://news.google.com/rss/search?q=%22CoreDAO%22&hl=en-US&gl=US&ceid=US:en',
   'https://news.google.com/rss/search?q=%22CORE%22+token+crypto&hl=en-US&gl=US&ceid=US:en',
-  'https://news.google.com/rss/search?q=%22Core+blockchain%22&hl=en-US&gl=US&ceid=US:en'
+  'https://news.google.com/rss/search?q=%22Core+blockchain%22&hl=en-US&gl=US&ceid=US:en',
+  'https://news.google.com/rss/search?q=COREDAO+when:14d&hl=en-US&gl=US&ceid=US:en',
+  'https://news.google.com/rss/search?q=%22CORE%22+crypto+token+when:14d&hl=en-US&gl=US&ceid=US:en'
 ];
 
 const BAD = /coreweave|core scientific|core inflation|hardcore|core\s*weave|corepower|corebridge|corestate|encore|score|apple core/i;
@@ -57,6 +59,7 @@ function decode(s = '') {
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, '&')
     .replace(/&nbsp;/g, ' ').replace(/&#\d+;/g, ' ')
+    .replace(/<[^>]*>/g, ' ')
     .replace(/\s+/g, ' ').trim();
 }
 
@@ -333,7 +336,8 @@ async function articleParagraphs(item) {
     }
   }
   let paras = extractBody(html);
-  if (!paras.length && item.desc) paras = [item.desc];
+  if (!paras.length && item.desc && item.desc.length >= 120) paras = [item.desc];
+  if (paras.join('').length < 150) return [];   // 只拿到标题级摘要，宁可不收
   const keep = [];
   let len = 0;
   for (const p of paras) {
