@@ -11,8 +11,8 @@ import path from 'node:path';
 const OUT = process.argv[2] || 'data/news.json';
 const KEEP = 5;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
-const BODY_CHARS = 1600;   // 中文正文上限
-const BODY_PARAS = 9;
+const BODY_CHARS = 1200;   // 中文正文上限
+const BODY_PARAS = 6;
 const TTL_DAYS = 45;       // 优先近 45 天
 const MAX_DAYS = 120;      // 兜底上限
 
@@ -31,7 +31,7 @@ const GOOGLE_QUERIES = [
 
 const BAD = /coreweave|core scientific|core inflation|hardcore|core\s*weave|corepower|corebridge|corestate|encore|score|apple core/i;
 const STRICT = /core\s*dao|coredao|\$core|core\s*token|core\s*blockchain|core\s*chain/i;
-const NOT_NEWS = /bitcoin\s*core\b|btc\s*core\b|core\s*wallet|bybit earn|earn (core|high apr)|high apr|airdrop guide|how to stake|staking guide|convert\b|\bto usd\b|price (today|live|prediction)|live price|calculator|how to buy|market ?cap|price chart|\bprice\b.*\busd\b|coin ?market|exchange rate|历史价格|今日价格|最新价格|行情/i;
+const NOT_NEWS = /bitcoin\s*core\b|btc\s*core\b|core\s*wallet|bybit earn|earn (core|high apr)|high apr|airdrop guide|how to stake|staking guide|convert\b|\bto usd\b|price (today|live|prediction)|live price|calculator|how to buy|market ?cap|price chart|\bprice\b.*\busd\b|coin ?market|exchange rate|investments?,? portfolio|portfolio,? fundraising|blockworks intel|历史价格|今日价格|最新价格|行情|投资组合/i;
 const GOOD = /core\s*dao|coredao|\$core|\bcore\s*token\b|\bcore\b.*\b(btcfi|bitcoin|staking|blockchain|defi|mainnet)\b|\b(btcfi|bitcoin\s*staking)\b.*\bcore\b/i;
 
 /* 正文噪音：订阅、cookie、版权、导流 */
@@ -112,17 +112,29 @@ async function officialBlog(seenPath) {
   return { items: seen.length ? items : [], seen: newSeen };
 }
 
-/* Google News 包装链接 → 真实原文地址 */
+/* Google News 包装链接 → 真实原文地址（garturlreq / batchexecute） */
 async function resolveUrl(url) {
   if (!/news\.google\.com/.test(url)) return url;
-  const html = await get(url, 25000);
-  if (!html) return null;
-  const pick = (re) => { const m = html.match(re); return m ? m[1].replace(/\\\//g, '/') : ''; };
-  const cand = pick(/data-n-au="([^"]+)"/)
-    || pick(/"url":"(https?:\\\/\\\/[^"]+)"/)
-    || pick(/href="(https?:\/\/(?!(?:news|www|accounts|policies|support|myaccount|tools)\.google\.com)[^"]+)"/);
-  if (!cand || /google\.com/.test(cand)) return null;
-  return cand;
+  const id = (url.match(/articles\/([^?]+)/) || [])[1];
+  if (!id) return null;
+  const page = await get('https://news.google.com/rss/articles/' + id, 25000);
+  if (!page) return null;
+  const sg = (page.match(/data-n-a-sg="([^"]+)"/) || [])[1];
+  const ts = (page.match(/data-n-a-ts="([^"]+)"/) || [])[1];
+  if (!sg || !ts) return null;
+  const inner = JSON.stringify(['garturlreq', [['X', 'X', ['X', 'X'], null, null, 1, 1, 'US:en', null, 1, null, null, null, null, null, 0, 1], 'X', 'X', 1, [1, 1, 1], 1, 1, null, 0, 0, null, 0], id, Number(ts), sg]);
+  const freq = JSON.stringify([[['Fbv4je', inner, null, 'generic']]]);
+  try {
+    const r = await fetch('https://news.google.com/_/DotsSplashUi/data/batchexecute', {
+      method: 'POST',
+      headers: { 'user-agent': UA, 'content-type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: 'f.req=' + encodeURIComponent(freq),
+      signal: AbortSignal.timeout(20000)
+    });
+    const t = await r.text();
+    const m = t.match(/https?:\/\/(?!(?:news|www|accounts|policies|support|myaccount|tools)\.google\.com)[^\\"\s]+/);
+    return m ? m[0] : null;
+  } catch { return null; }
 }
 
 /* 从 HTML 抽正文段落 */
@@ -231,21 +243,57 @@ async function bingOne(text) {
 }
 
 /* MyMemory 兜底：单次 ≤480 字符 */
-async function myMemoryOne(text) {
+async function myMemoryPiece(text) {
   try {
     const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text.slice(0, 480))
       + '&langpair=en|zh-CN&de=crypto-lab@users.noreply.github.com';
     const r = await fetch(url, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(15000) });
     const j = await r.json().catch(() => null);
     const out = j && j.responseData && j.responseData.translatedText;
-    if (out && !/MYMEMORY WARNING|QUOTA/i.test(out)) return out.trim();
-    console.log('  mymemory', String(out || '').slice(0, 50));
+    if (out && !/MYMEMORY WARNING|QUOTA|INVALID/i.test(out)) return out.trim();
+    console.log('  mymemory', String(out || '').slice(0, 46));
   } catch (e) { console.log('  mymemory err', e && e.message); }
   return null;
 }
 
+async function myMemoryOne(text) {
+  const parts = [];
+  let buf = '';
+  for (const piece of String(text).split(/(?<=[.!?。！？；;])\s*/)) {
+    if ((buf + piece).length > 430 && buf) { parts.push(buf); buf = piece; } else buf += piece;
+  }
+  if (buf.trim()) parts.push(buf);
+  const out = [];
+  for (const p of parts) {
+    const z = await myMemoryPiece(p);
+    if (!z) return null;
+    out.push(z);
+    await sleep(200);
+  }
+  return out.join('');
+}
+
+const LIBRE = ['https://translate.terraprint.co', 'https://lt.vern.cc', 'https://libretranslate.de'];
+async function libreOne(text) {
+  for (const host of LIBRE) {
+    try {
+      const r = await fetch(host + '/translate', {
+        method: 'POST',
+        headers: { 'user-agent': UA, 'content-type': 'application/json' },
+        body: JSON.stringify({ q: text, source: 'en', target: 'zh', format: 'text' }),
+        signal: AbortSignal.timeout(12000)
+      });
+      if (!r.ok) { console.log('  libre', host.split('//')[1], r.status); continue; }
+      const j = await r.json().catch(() => null);
+      if (j && j.translatedText) return String(j.translatedText).trim();
+    } catch (e) { console.log('  libre err', host.split('//')[1], e && e.message); }
+  }
+  return null;
+}
+
 async function engineOne(text) {
-  return (await bingOne(text)) || (await gtxOne(text)) || (await myMemoryOne(text));
+  const r = (await gtxOne(text)) || (await myMemoryOne(text)) || (await libreOne(text)) || (await bingOne(text));
+  return r;
 }
 
 function chunks(text, size = 1200) {
