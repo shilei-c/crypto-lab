@@ -161,20 +161,35 @@ function postFix(s) {
   return r.replace(/\s{2,}/g, ' ').replace(/\s+([，。！？；：])/g, '$1').trim();
 }
 
+const GTX_HOSTS = [
+  'https://translate.googleapis.com',
+  'https://translate.google.com',
+  'https://clients5.google.com'
+];
+
 async function gtx(text) {
-  const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=zh-CN&dt=t&q='
-    + encodeURIComponent(text);
+  const q = encodeURIComponent(text);
   for (let i = 0; i < 3; i++) {
-    try {
-      const r = await fetch(url, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(15000) });
-      if (r.ok) {
-        const j = await r.json();
+    for (const host of GTX_HOSTS) {
+      const url = host + '/translate_a/single?client=gtx&sl=auto&tl=zh-CN&dt=t&q=' + q;
+      try {
+        const r = await fetch(url, {
+          headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', 'accept': '*/*', 'accept-language': 'en-US,en;q=0.9' },
+          signal: AbortSignal.timeout(15000)
+        });
+        const raw = await r.text();
+        if (!r.ok) { console.log('  gtx', host.replace('https://', ''), r.status, raw.slice(0, 80).replace(/\s+/g, ' ')); continue; }
+        let j = null;
+        try { j = JSON.parse(raw); } catch { console.log('  gtx 非 JSON:', raw.slice(0, 80).replace(/\s+/g, ' ')); continue; }
         const seg = (j && j[0]) || [];
         const out = seg.map(x => (x && x[0]) || '').join('').trim();
         if (out) return out;
+        console.log('  gtx 空结果:', raw.slice(0, 80));
+      } catch (e) {
+        console.log('  gtx err:', host.replace('https://', ''), e && e.message);
       }
-    } catch { /* retry */ }
-    await sleep(400 * (i + 1));
+    }
+    await sleep(600 * (i + 1));
   }
   return null;
 }
