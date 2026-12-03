@@ -97,6 +97,14 @@ async function officialBlog(seenPath) {
   return { items: seen.length ? items : [], seen: newSeen };
 }
 
+// Google News 标题结尾会带 " - 媒体名"，与来源列重复，去掉
+function cleanTitle(t, source) {
+  let s = String(t).replace(/\s+/g, ' ').trim();
+  const m = s.match(/\s+[-–—]\s+([^-–—]{2,40})$/);
+  if (m && source && m[1].trim().toLowerCase() === String(source).trim().toLowerCase()) s = s.slice(0, m.index).trim();
+  return s.slice(0, 140);
+}
+
 function norm(t) {
   return t.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]+/g, ' ').trim().slice(0, 60);
 }
@@ -143,7 +151,7 @@ async function main() {
     .sort((a, b) => (b.ts || 0) - (a.ts || 0))
     .slice(0, KEEP)
     .map(it => ({
-      title: it.title.replace(/\s+/g, ' ').slice(0, 140),
+      title: cleanTitle(it.title, it.source),
       url: it.url,
       source: it.source || '网络',
       date: it.ts ? new Date(it.ts).toISOString().slice(0, 10) : ''
