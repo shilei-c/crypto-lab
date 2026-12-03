@@ -25,14 +25,18 @@ jobs:
           node-version: "20"
 
       - name: Fetch CORE news
+        continue-on-error: true
         run: node deploy/fetch_news.mjs data/news.json
+
+      - name: Fetch sentiment index
+        run: node deploy/fetch_sentiment.mjs data/sentiment.json
 
       - name: Commit news
         run: |
           set -e
           git config user.name "core-news-bot"
           git config user.email "core-news-bot@users.noreply.github.com"
-          git add data/news.json data/news_seen.json
+          git add data/news.json data/news_seen.json data/sentiment.json
           if git diff --staged --quiet; then
             echo "no news change"
             exit 0

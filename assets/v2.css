@@ -212,3 +212,22 @@ button{font-family:inherit}
 .news-p.dim{color:var(--sub)}
 .news-src{margin-top:16px;padding-top:14px;border-top:.5px solid var(--line);font-size:12px}
 .news-src a{color:#0a84ff;text-decoration:none}
+
+/* 市场情绪 · 恐慌贪婪指数 */
+.fng-card .fng-body{display:flex;align-items:center;gap:22px;padding:2px 20px 10px}
+.fng-main{min-width:118px;text-align:center}
+.fng-value{font-size:40px;font-weight:800;letter-spacing:-1.5px;line-height:1.05;font-variant-numeric:tabular-nums}
+.fng-label{margin-top:4px;font-size:12.5px;font-weight:600}
+.fng-chart{flex:1;min-width:0}
+.fng-chart-box{height:78px}
+.fng-svg{width:100%;height:78px;display:block;overflow:visible}
+.fng-axis{display:flex;justify-content:space-between;margin-top:6px;font-size:10.5px;color:var(--sub)}
+.fng-guide{opacity:.6}
+.fng-cmp{margin-top:4px;font-size:11px;color:var(--sub)}
+.fng-cmp b{font-weight:700}
+@media (max-width:640px){
+  .fng-card .fng-body{gap:14px;padding:2px 16px 8px}
+  .fng-main{min-width:88px}
+  .fng-value{font-size:32px}
+  .fng-chart-box,.fng-svg{height:64px}
+}

@@ -44,6 +44,26 @@
       <span class="bar"><i id="statusFill"></i></span>
     </div>
 
+
+    <section class="card fng-card" id="fngCard">
+      <div class="card-head">
+        <h3>市场情绪 · 恐慌贪婪指数</h3>
+        <span class="muted-note" id="fngNote">每天更新一次</span>
+      </div>
+      <div class="fng-body">
+        <div class="fng-main">
+          <div class="fng-value" id="fngValue">—</div>
+          <div class="fng-label" id="fngLabel">读取中…</div>
+        </div>
+        <div class="fng-chart">
+          <div class="fng-chart-box" id="fngChart"></div>
+          <div class="fng-axis"><span>30 天前<span class="fng-guide"> · 虚线为 25 / 75</span></span><span>今天</span></div>
+          <div class="fng-cmp" id="fngCmp"></div>
+        </div>
+      </div>
+      <div class="foot-note">0–24 极度恐慌 · 25–49 恐慌 · 50 中性 · 51–74 贪婪 · 75–100 极度贪婪。恐慌越深，越接近左侧布局区；指数连续多日停在极度恐慌，通常意味情绪已到冰点。</div>
+    </section>
+
     <section class="section-head">
       <div>
         <h2>策略收益总览</h2>
@@ -165,6 +185,7 @@
 <script src="assets/data.js"></script>
 <script src="assets/backtest.js"></script>
 <script src="assets/v2.js"></script>
+<script src="assets/sentiment.js"></script>
 <script src="assets/news.js"></script>
 </body>
 </html>
