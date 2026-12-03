@@ -1,19 +1,26 @@
-/* 抓取 CORE（Core / CoreDAO）最新新闻，输出 site/data/news.json
-   仅用公开 RSS 与官方站点，无需任何密钥；单轮失败不影响站点（页面会保留上一版）。
-   node deploy/fetch_news.mjs
+/* 抓取 CORE（Core / CoreDAO）最新新闻：标题 + 正文，全部翻成中文，输出 data/news.json
+   - 源：Core 官方博客 sitemap 增量 + 4 家加密媒体 RSS + Google News 检索
+   - 正文：抓原文页面提取段落；抓不到则退回 RSS 摘要
+   - 翻译：translate.googleapis.com 公开端点（无需密钥）
+   - 只保留最新 5 条，旧闻不进文件（历史自动清除）
+   用法：node deploy/fetch_news.mjs [data/news.json]
 */
 import fs from 'node:fs';
 import path from 'node:path';
 
 const OUT = process.argv[2] || 'data/news.json';
 const KEEP = 5;
-const UA = 'Mozilla/5.0 (compatible; crypto-lab-news/1.0)';
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
+const BODY_CHARS = 1600;   // 中文正文上限
+const BODY_PARAS = 9;
+const TTL_DAYS = 45;       // 优先近 45 天
+const MAX_DAYS = 120;      // 兜底上限
 
 const CRYPTO_FEEDS = [
   ['https://cointelegraph.com/rss', 'Cointelegraph'],
   ['https://decrypt.co/feed', 'Decrypt'],
   ['https://www.theblock.co/rss.xml', 'The Block'],
-  ['https://cryptoslate.com/feed/', 'CryptoSlate']
+  ['https://ambcrypto.com/feed/', 'AMBCrypto']
 ];
 
 const GOOGLE_QUERIES = [
@@ -22,29 +29,34 @@ const GOOGLE_QUERIES = [
   'https://news.google.com/rss/search?q=%22Core+blockchain%22&hl=en-US&gl=US&ceid=US:en'
 ];
 
-const BAD = /coreweave|core scientific|core inflation|hardcore|core inflation|core\s*weave|corepower|corebridge|corestate|encore|score|core asset|apple core/i;
-// 非新闻类页面（行情页、换算器、项目库）一律排除
+const BAD = /coreweave|core scientific|core inflation|hardcore|core\s*weave|corepower|corebridge|corestate|encore|score|apple core/i;
 const STRICT = /core\s*dao|coredao|\$core|core\s*token|core\s*blockchain|core\s*chain/i;
-const NOT_NEWS = /bitcoin\s*core\b|btc\s*core\b|core\s*wallet|bybit earn|earn (core|high apr)|high apr|airdrop guide|how to stake|staking guide|convert\b|\bto usd\b|price (today|live|prediction)|live price|calculator|how to buy|market ?cap|portfolio,? fundraising|investments?,? portfolio|price chart|\bprice\b.*\busd\b|coin ?market|exchange rate|历史价格|今日价格|最新价格|行情/i;
+const NOT_NEWS = /bitcoin\s*core\b|btc\s*core\b|core\s*wallet|bybit earn|earn (core|high apr)|high apr|airdrop guide|how to stake|staking guide|convert\b|\bto usd\b|price (today|live|prediction)|live price|calculator|how to buy|market ?cap|price chart|\bprice\b.*\busd\b|coin ?market|exchange rate|历史价格|今日价格|最新价格|行情/i;
 const GOOD = /core\s*dao|coredao|\$core|\bcore\s*token\b|\bcore\b.*\b(btcfi|bitcoin|staking|blockchain|defi|mainnet)\b|\b(btcfi|bitcoin\s*staking)\b.*\bcore\b/i;
 
-async function get(url, timeout = 15000) {
+/* 正文噪音：订阅、cookie、版权、导流 */
+const NOISE = /subscribe|newsletter|sign up|sign-up|follow us|download (the )?app|all rights reserved|cookie|share (this|on)|read more|appeared first on|advertisement|sponsored|disclaimer|terms of (use|service)|privacy policy|join (our|the) (telegram|discord)|©|作者|免责声明|订阅|扫码|点击查看|责任编辑/i;
+
+async function get(url, timeout = 20000) {
   const ac = new AbortController();
   const t = setTimeout(() => ac.abort(), timeout);
   try {
-    const r = await fetch(url, { headers: { 'user-agent': UA, accept: '*/*' }, signal: ac.signal });
+    const r = await fetch(url, { headers: { 'user-agent': UA, accept: '*/*' }, signal: ac.signal, redirect: 'follow' });
     if (!r.ok) return null;
     return await r.text();
   } catch { return null; }
   finally { clearTimeout(t); }
 }
 
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
 function decode(s = '') {
-  return s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+  return String(s)
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, '&')
-    .replace(/&nbsp;/g, ' ')
+    .replace(/&nbsp;/g, ' ').replace(/&#\d+;/g, ' ')
     .replace(/\s+/g, ' ').trim();
 }
 
@@ -72,7 +84,7 @@ function parseRss(xml, fallbackSource) {
 
 /* 官方博客：sitemap 里新增的 /blog/ 链接才去抓详情，避免每天 199 次请求 */
 async function officialBlog(seenPath) {
-  const xml = await get('https://coredao.org/sitemap.xml', 20000);
+  const xml = await get('https://coredao.org/sitemap.xml');
   if (!xml) return { items: [], seen: null };
   const slugs = [...new Set((xml.match(/https:\/\/coredao\.org\/blog\/[a-z0-9-]+/gi) || []))]
     .filter(u => !/\/blog\/?$/.test(u));
@@ -81,20 +93,139 @@ async function officialBlog(seenPath) {
   const fresh = slugs.filter(s => !seen.includes(s));
   const items = [];
   for (const u of fresh.slice(0, 6)) {
-    const html = await get(u, 20000);
+    const html = await get(u);
     if (!html) continue;
     const m = html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);
     if (!m) continue;
     try {
-      const d = JSON.parse(m[1]).props?.pageProps?.data;
-      const a = d?.attributes || {};
-      if (a.title) items.push({ title: decode(String(a.title)), url: u, source: 'Core 官方博客',
-        desc: decode(String(a.subtitle || a.excerpt || '')), ts: Date.parse(a.date || '') || 0 });
+      const a = JSON.parse(m[1]).props?.pageProps?.data?.attributes || {};
+      if (!a.title) continue;
+      const raw = String(a.Content || a.content || a.body || '');
+      items.push({
+        title: decode(String(a.title)), url: u, source: 'Core 官方博客',
+        desc: decode(String(a.subtitle || a.excerpt || '')),
+        html: raw, ts: Date.parse(a.date || '') || 0
+      });
     } catch { /* ignore */ }
   }
-  // 首次运行（seen 为空）只记基线，避免一次性塞 199 条
   const newSeen = [...new Set([...seen, ...slugs])];
   return { items: seen.length ? items : [], seen: newSeen };
+}
+
+/* Google News 包装链接 → 真实原文地址 */
+async function resolveUrl(url) {
+  if (!/news\.google\.com/.test(url)) return url;
+  const html = await get(url, 25000);
+  if (!html) return null;
+  const pick = (re) => { const m = html.match(re); return m ? m[1].replace(/\\\//g, '/') : ''; };
+  const cand = pick(/data-n-au="([^"]+)"/)
+    || pick(/"url":"(https?:\\\/\\\/[^"]+)"/)
+    || pick(/href="(https?:\/\/(?!(?:news|www|accounts|policies|support|myaccount|tools)\.google\.com)[^"]+)"/);
+  if (!cand || /google\.com/.test(cand)) return null;
+  return cand;
+}
+
+/* 从 HTML 抽正文段落 */
+function extractBody(html) {
+  if (!html) return [];
+  const clean = html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<(nav|header|footer|aside|form|figure)[\s\S]*?<\/\1>/gi, ' ');
+  const out = [];
+  const seen = new Set();
+  for (const m of clean.matchAll(/<(p|h2|h3)[^>]*>([\s\S]*?)<\/\1>/gi)) {
+    const t = decode(m[2]);
+    if (t.length < 45 || NOISE.test(t)) continue;
+    const k = t.slice(0, 60).toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(t);
+    if (out.join('').length > BODY_CHARS * 1.6) break;
+  }
+  return out;
+}
+
+/* ---------- 翻译 ---------- */
+const TERMS = [
+  [/核心\s*DAO/gi, 'Core DAO'],
+  [/核心\s*区块链/gi, 'Core 区块链'],
+  [/核心\s*链/gi, 'Core 链'],
+  [/核心\s*代币/gi, 'CORE 代币'],
+  [/核心\s*币/gi, 'CORE']
+];
+
+function postFix(s) {
+  let r = s;
+  for (const [re, to] of TERMS) r = r.replace(re, to);
+  return r.replace(/\s{2,}/g, ' ').replace(/\s+([，。！？；：])/g, '$1').trim();
+}
+
+async function gtx(text) {
+  const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=zh-CN&dt=t&q='
+    + encodeURIComponent(text);
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(url, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(15000) });
+      if (r.ok) {
+        const j = await r.json();
+        const seg = (j && j[0]) || [];
+        const out = seg.map(x => (x && x[0]) || '').join('').trim();
+        if (out) return out;
+      }
+    } catch { /* retry */ }
+    await sleep(400 * (i + 1));
+  }
+  return null;
+}
+
+function chunks(text, size = 1200) {
+  const parts = [];
+  let buf = '';
+  for (const piece of String(text).split(/(?<=[.!?。！？；;])\s*/)) {
+    if (!piece) continue;
+    if ((buf + piece).length > size && buf) { parts.push(buf); buf = piece; }
+    else buf += piece;
+  }
+  if (buf.trim()) parts.push(buf);
+  return parts.filter(p => p.trim());
+}
+
+async function translate(text) {
+  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  if (/[\u4e00-\u9fa5]/.test(t) && !/[a-zA-Z]{4,}/.test(t)) return postFix(t); // 已经是中文
+  const out = [];
+  for (const c of chunks(t)) {
+    const r = await gtx(c);
+    if (!r) return null;
+    out.push(r);
+    await sleep(250);
+  }
+  return postFix(out.join(''));
+}
+
+/* 真实页面拿正文；拿不到退回 RSS 摘要 */
+async function articleParagraphs(item) {
+  let html = item.html || '';
+  if (!html) {
+    const real = await resolveUrl(item.url);
+    if (real) {
+      item.url = real;
+      html = (await get(real, 25000)) || '';
+    }
+  }
+  let paras = extractBody(html);
+  if (!paras.length && item.desc) paras = [item.desc];
+  const keep = [];
+  let len = 0;
+  for (const p of paras) {
+    if (keep.length >= BODY_PARAS) break;
+    if (len + p.length > BODY_CHARS * 1.8 && keep.length >= 2) break;
+    keep.push(p);
+    len += p.length;
+  }
+  return keep;
 }
 
 // Google News 标题结尾会带 " - 媒体名"，与来源列重复，去掉
@@ -102,7 +233,7 @@ function cleanTitle(t, source) {
   let s = String(t).replace(/\s+/g, ' ').trim();
   const m = s.match(/\s+[-–—]\s+([^-–—]{2,40})$/);
   if (m && source && m[1].trim().toLowerCase() === String(source).trim().toLowerCase()) s = s.slice(0, m.index).trim();
-  return s.slice(0, 140);
+  return s.slice(0, 160);
 }
 
 function norm(t) {
@@ -110,35 +241,35 @@ function norm(t) {
 }
 
 async function main() {
-  let pool = [];
+  const now = Date.now();
   const seenPath = path.join(path.dirname(OUT), 'news_seen.json');
+  const pool = [];
+
   const blog = await officialBlog(seenPath);
   pool.push(...blog.items);
 
   for (const [url, name] of CRYPTO_FEEDS) {
     const xml = await get(url);
     if (!xml) continue;
-    const items = parseRss(xml, name).filter(it => {
+    pool.push(...parseRss(xml, name).filter(it => {
       const blob = it.title + ' ' + it.desc;
       if (BAD.test(blob)) return false;
       return GOOD.test(blob);
-    }).slice(0, 3);
-    pool.push(...items);
+    }).slice(0, 4));
   }
 
   for (const url of GOOGLE_QUERIES) {
-    const xml = await get(url, 20000);
+    const xml = await get(url, 25000);
     if (!xml) continue;
-    const items = parseRss(xml, 'Google News').filter(it => {
+    pool.push(...parseRss(xml, 'Google News').filter(it => {
       const blob = it.title + ' ' + it.desc;
       if (BAD.test(blob) || NOT_NEWS.test(it.title)) return false;
       if (it.title.replace(/\s+/g, ' ').length < 18) return false;
       return STRICT.test(it.title) || STRICT.test(it.desc);
-    }).slice(0, 6);
-    pool.push(...items);
+    }).slice(0, 8));
   }
 
-  // 去重 + 排序
+  // 去重
   const map = new Map();
   for (const it of pool) {
     const k = norm(it.title);
@@ -146,21 +277,52 @@ async function main() {
     const prev = map.get(k);
     if (!prev || (it.ts || 0) > (prev.ts || 0)) map.set(k, it);
   }
-  const list = [...map.values()]
-    .filter(it => /coredao\.org/i.test(it.url) ? true : ((STRICT.test(it.title) || STRICT.test(it.desc)) && !NOT_NEWS.test(it.title) && !BAD.test(it.title)))
-    .sort((a, b) => (b.ts || 0) - (a.ts || 0))
-    .slice(0, KEEP)
-    .map(it => ({
-      title: cleanTitle(it.title, it.source),
+
+  // 过滤 + 时间倒序 + 时间窗（旧闻滚掉）
+  const day = 86400000;
+  const all = [...map.values()]
+    .filter(it => /coredao\.org/i.test(it.url) || ((STRICT.test(it.title) || STRICT.test(it.desc)) && !NOT_NEWS.test(it.title) && !BAD.test(it.title)))
+    .filter(it => !it.ts || now - it.ts <= MAX_DAYS * day)
+    .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+
+  const fresh = all.filter(it => !it.ts || now - it.ts <= TTL_DAYS * day);
+  const candidates = (fresh.length >= KEEP ? fresh : [...fresh, ...all.filter(it => !fresh.includes(it))]).slice(0, 12);
+
+  const list = [];
+  for (const it of candidates) {
+    if (list.length >= KEEP) break;
+    const titleZh = await translate(cleanTitle(it.title, it.source));
+    if (!titleZh) { console.log('SKIP 标题翻译失败:', it.title.slice(0, 60)); continue; }
+
+    const paras = await articleParagraphs(it);
+    if (!paras.length) { console.log('SKIP 无正文:', it.title.slice(0, 60)); continue; }
+
+    const bodyZh = [];
+    let failed = false;
+    for (const p of paras.slice(0, BODY_PARAS)) {
+      const z = await translate(p);
+      if (!z) { failed = true; break; }
+      if (z.length >= 12) bodyZh.push(z);
+      if (bodyZh.join('').length >= BODY_CHARS) break;
+    }
+    if (failed || bodyZh.length === 0) { console.log('SKIP 正文翻译失败:', it.title.slice(0, 60)); continue; }
+
+    list.push({
+      title: titleZh,
+      titleEn: cleanTitle(it.title, it.source),
       url: it.url,
       source: it.source || '网络',
-      date: it.ts ? new Date(it.ts).toISOString().slice(0, 10) : ''
-    }));
+      date: it.ts ? new Date(it.ts).toISOString().slice(0, 10) : '',
+      body: bodyZh
+    });
+    console.log('OK', list.length, bodyZh.length + '段', titleZh.slice(0, 40));
+    await sleep(300);
+  }
 
   let prev = null;
   try { prev = JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch { }
   if (list.length < 3) {
-    if (prev) { console.log('TOO_FEW 保留上一版，共', prev.items.length, '条'); return; }
+    if (prev && (prev.items || []).length) { console.log('TOO_FEW(' + list.length + ') 保留上一版，共', prev.items.length, '条'); return; }
     console.log('NO_ITEMS');
     return;
   }

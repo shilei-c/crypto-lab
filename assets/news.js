@@ -1,8 +1,11 @@
-/* CORE 最新动态：读 data/news.json（由 GitHub Actions 每天 03:00 刷新） */
+/* CORE 最新动态：读 data/news.json（GitHub Actions 每天 03:00 刷新，正文已译成中文）
+   点标题不再跳外链，直接在页内浮层展开全文 */
 (function () {
   var card = document.getElementById('newsCard');
   var sub = document.getElementById('newsSub');
   if (!card) return;
+
+  var items = [];
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
@@ -10,22 +13,60 @@
     });
   }
   function pad(n) { return String(n).padStart(2, '0'); }
+  function md(d) {
+    if (!d) return '';
+    var p = String(d).split('-');
+    return p.length === 3 ? (+p[1]) + '月' + (+p[2]) + '日' : d;
+  }
+
+  function openNews(idx) {
+    var it = items[idx];
+    if (!it) return;
+    var sheet = document.getElementById('sheet');
+    var mask = document.getElementById('sheetMask');
+    var title = document.getElementById('sheetTitle');
+    var body = document.getElementById('sheetBody');
+    if (!sheet || !body) return;
+
+    title.textContent = 'CORE 动态';
+    var paras = (it.body || []).map(function (p) { return '<p class="news-p">' + esc(p) + '</p>'; }).join('');
+    body.innerHTML =
+      '<div class="news-detail">' +
+        '<h3 class="news-detail-title">' + esc(it.title) + '</h3>' +
+        '<div class="news-detail-meta">' + esc(it.source || '网络') +
+          (it.date ? ' · ' + md(it.date) : '') + ' · 中文译文</div>' +
+        '<div class="news-detail-body">' + (paras || '<p class="news-p dim">本篇暂无正文。</p>') + '</div>' +
+        (it.url ? '<div class="news-src"><a href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">查看原文（英文）</a></div>' : '') +
+      '</div>';
+    if (mask) mask.classList.add('on');
+    sheet.classList.add('on');
+    sheet.scrollTop = 0;
+  }
+
+  card.addEventListener('click', function (ev) {
+    var li = ev.target.closest('[data-news]');
+    if (!li) return;
+    ev.preventDefault();
+    openNews(+li.getAttribute('data-news'));
+  });
 
   fetch('data/news.json?cb=' + Date.now(), { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(function (d) {
-      var items = (d && d.items) || [];
+      items = ((d && d.items) || []).slice(0, 5);
       if (!items.length) { card.innerHTML = '<div class="foot-note" style="border-top:0">暂无更新，下一次自动刷新在 03:00。</div>'; return; }
       var html = '<ul class="news-list">';
-      items.slice(0, 5).forEach(function (it) {
-        html += '<li><a class="news-title" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">' + esc(it.title) + '</a>' +
-          '<div class="news-meta">' + esc(it.source || '') + (it.date ? ' · ' + esc(it.date) : '') + '</div></li>';
+      items.forEach(function (it, i) {
+        html += '<li class="news-item" data-news="' + i + '">' +
+          '<div class="news-title">' + esc(it.title) + '</div>' +
+          '<div class="news-meta">' + esc(it.source || '') + (it.date ? ' · ' + md(it.date) : '') +
+            ' · <span class="news-open">展开全文</span></div></li>';
       });
       html += '</ul>';
       card.innerHTML = html;
       if (sub && d.updatedAt) {
         var t = new Date(d.updatedAt * 1000);
-        sub.textContent = '每天 03:00 自动更新 5 条 · 上次刷新 ' +
+        sub.textContent = '每天 03:00 自动更新 · 只保留最新 5 条（旧闻自动清除）· 全文中文 · 上次刷新 ' +
           (t.getMonth() + 1) + '/' + t.getDate() + ' ' + pad(t.getHours()) + ':' + pad(t.getMinutes());
       }
     })
