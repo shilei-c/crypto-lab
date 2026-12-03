@@ -194,3 +194,11 @@ button{font-family:inherit}
   #tradeTable th:last-child,#tradeTable td:last-child{padding-right:14px}
   #tradeTable th:nth-child(4),#tradeTable td:nth-child(4){padding-right:14px}
 }
+
+/* CORE 最新动态 */
+.news-list{list-style:none;margin:0;padding:4px 20px 14px}
+.news-list li{padding:12px 0;border-bottom:.5px solid var(--line)}
+.news-list li:last-child{border-bottom:0}
+.news-title{display:block;font-size:13.5px;line-height:1.55;color:var(--ink);text-decoration:none;letter-spacing:-.1px}
+.news-title:hover{color:#0a84ff}
+.news-meta{margin-top:5px;font-size:11px;color:var(--sub)}

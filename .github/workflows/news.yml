@@ -1,0 +1,49 @@
+name: CORE 最新动态刷新
+
+on:
+  schedule:
+    # 19:00 UTC = 次日 03:00（北京时间），每天一次
+    - cron: "0 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: news
+  cancel-in-progress: false
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "20"
+
+      - name: Fetch CORE news
+        run: node deploy/fetch_news.mjs data/news.json
+
+      - name: Commit news
+        run: |
+          set -e
+          git config user.name "core-news-bot"
+          git config user.email "core-news-bot@users.noreply.github.com"
+          git add data/news.json data/news_seen.json
+          if git diff --staged --quiet; then
+            echo "no news change"
+            exit 0
+          fi
+          git commit -m "data: CORE 动态刷新 $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase --autostash origin main && git push; then
+              echo "pushed on attempt $i"
+              exit 0
+            fi
+            echo "push retry $i"
+            sleep 5
+          done
+          exit 1

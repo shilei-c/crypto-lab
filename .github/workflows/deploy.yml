@@ -5,7 +5,7 @@ on:
     branches: [main]
   # 采集任务用 GITHUB_TOKEN 提交数据，不会触发 push 事件，这里监听它的完成来发布最新数据
   workflow_run:
-    workflows: ["Collect OKX market data"]
+    workflows: ["Collect OKX market data", "CORE 最新动态刷新"]
     types: [completed]
   workflow_dispatch:
     inputs:
