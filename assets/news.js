@@ -66,7 +66,7 @@
       card.innerHTML = html;
       if (sub && d.updatedAt) {
         var t = new Date(d.updatedAt * 1000);
-        sub.textContent = '每天 03:00 自动更新 · 只保留最新 5 条（旧闻自动清除）· 全文中文 · 上次刷新 ' +
+        sub.textContent = '每天 03:00 自动更新 · 最多 5 条，旧的自动清除 · 全文中文、点开就地阅读 · 上次刷新 ' +
           (t.getMonth() + 1) + '/' + t.getDate() + ' ' + pad(t.getHours()) + ':' + pad(t.getMinutes());
       }
     })

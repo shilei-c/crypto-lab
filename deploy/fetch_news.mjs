@@ -28,7 +28,9 @@ const GOOGLE_QUERIES = [
   'https://news.google.com/rss/search?q=%22CORE%22+token+crypto&hl=en-US&gl=US&ceid=US:en',
   'https://news.google.com/rss/search?q=%22Core+blockchain%22&hl=en-US&gl=US&ceid=US:en',
   'https://news.google.com/rss/search?q=COREDAO+when:14d&hl=en-US&gl=US&ceid=US:en',
-  'https://news.google.com/rss/search?q=%22CORE%22+crypto+token+when:14d&hl=en-US&gl=US&ceid=US:en'
+  'https://news.google.com/rss/search?q=%22CORE%22+crypto+token+when:14d&hl=en-US&gl=US&ceid=US:en',
+  'https://news.google.com/rss/search?q=%22Coredao_Org%22&hl=en-US&gl=US&ceid=US:en',
+  'https://news.google.com/rss/search?q=%22CORE%22+bitcoin+staking+DAO&hl=en-US&gl=US&ceid=US:en'
 ];
 
 const BAD = /coreweave|core scientific|core inflation|hardcore|core\s*weave|corepower|corebridge|corestate|encore|score|apple core/i;
@@ -337,7 +339,7 @@ async function articleParagraphs(item) {
   }
   let paras = extractBody(html);
   if (!paras.length && item.desc && item.desc.length >= 120) paras = [item.desc];
-  if (paras.join('').length < 150) return [];   // 只拿到标题级摘要，宁可不收
+  if (paras.join('').length < 120) return [];   // 只拿到标题级摘要，宁可不收
   const keep = [];
   let len = 0;
   for (const p of paras) {
