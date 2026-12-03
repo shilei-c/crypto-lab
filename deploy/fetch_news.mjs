@@ -24,7 +24,8 @@ const GOOGLE_QUERIES = [
 
 const BAD = /coreweave|core scientific|core inflation|hardcore|core inflation|core\s*weave|corepower|corebridge|corestate|encore|score|core asset|apple core/i;
 // 非新闻类页面（行情页、换算器、项目库）一律排除
-const NOT_NEWS = /convert\b|\bto usd\b|price (today|live|prediction)|live price|calculator|how to buy|market ?cap|portfolio,? fundraising|investments?,? portfolio|price chart|\bprice\b.*\busd\b|coin ?market|exchange rate|历史价格|今日价格|最新价格|行情/i;
+const STRICT = /core\s*dao|coredao|\$core|core\s*token|core\s*blockchain|core\s*chain/i;
+const NOT_NEWS = /bitcoin\s*core\b|btc\s*core\b|core\s*wallet|bybit earn|earn (core|high apr)|high apr|airdrop guide|how to stake|staking guide|convert\b|\bto usd\b|price (today|live|prediction)|live price|calculator|how to buy|market ?cap|portfolio,? fundraising|investments?,? portfolio|price chart|\bprice\b.*\busd\b|coin ?market|exchange rate|历史价格|今日价格|最新价格|行情/i;
 const GOOD = /core\s*dao|coredao|\$core|\bcore\s*token\b|\bcore\b.*\b(btcfi|bitcoin|staking|blockchain|defi|mainnet)\b|\b(btcfi|bitcoin\s*staking)\b.*\bcore\b/i;
 
 async function get(url, timeout = 15000) {
@@ -124,7 +125,7 @@ async function main() {
       const blob = it.title + ' ' + it.desc;
       if (BAD.test(blob) || NOT_NEWS.test(it.title)) return false;
       if (it.title.replace(/\s+/g, ' ').length < 18) return false;
-      return GOOD.test(blob + ' core dao core token');
+      return STRICT.test(it.title) || STRICT.test(it.desc);
     }).slice(0, 6);
     pool.push(...items);
   }
@@ -138,7 +139,7 @@ async function main() {
     if (!prev || (it.ts || 0) > (prev.ts || 0)) map.set(k, it);
   }
   const list = [...map.values()]
-    .filter(it => /coredao\.org/i.test(it.url) ? true : (GOOD.test(it.title + ' ' + it.desc) && !NOT_NEWS.test(it.title)))
+    .filter(it => /coredao\.org/i.test(it.url) ? true : ((STRICT.test(it.title) || STRICT.test(it.desc)) && !NOT_NEWS.test(it.title) && !BAD.test(it.title)))
     .sort((a, b) => (b.ts || 0) - (a.ts || 0))
     .slice(0, KEEP)
     .map(it => ({
@@ -150,8 +151,8 @@ async function main() {
 
   let prev = null;
   try { prev = JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch { }
-  if (!list.length) {
-    if (prev) { console.log('NO_ITEMS 保留上一版，共', prev.items.length, '条'); return; }
+  if (list.length < 3) {
+    if (prev) { console.log('TOO_FEW 保留上一版，共', prev.items.length, '条'); return; }
     console.log('NO_ITEMS');
     return;
   }
