@@ -163,35 +163,89 @@ function postFix(s) {
 
 const GTX_HOSTS = [
   'https://translate.googleapis.com',
-  'https://translate.google.com',
-  'https://clients5.google.com'
+  'https://translate.google.com'
 ];
 
-async function gtx(text) {
+async function gtxOne(text) {
   const q = encodeURIComponent(text);
-  for (let i = 0; i < 3; i++) {
-    for (const host of GTX_HOSTS) {
-      const url = host + '/translate_a/single?client=gtx&sl=auto&tl=zh-CN&dt=t&q=' + q;
-      try {
-        const r = await fetch(url, {
-          headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', 'accept': '*/*', 'accept-language': 'en-US,en;q=0.9' },
-          signal: AbortSignal.timeout(15000)
-        });
-        const raw = await r.text();
-        if (!r.ok) { console.log('  gtx', host.replace('https://', ''), r.status, raw.slice(0, 80).replace(/\s+/g, ' ')); continue; }
-        let j = null;
-        try { j = JSON.parse(raw); } catch { console.log('  gtx 非 JSON:', raw.slice(0, 80).replace(/\s+/g, ' ')); continue; }
-        const seg = (j && j[0]) || [];
-        const out = seg.map(x => (x && x[0]) || '').join('').trim();
-        if (out) return out;
-        console.log('  gtx 空结果:', raw.slice(0, 80));
-      } catch (e) {
-        console.log('  gtx err:', host.replace('https://', ''), e && e.message);
-      }
-    }
-    await sleep(600 * (i + 1));
+  for (const host of GTX_HOSTS) {
+    try {
+      const r = await fetch(host + '/translate_a/single?client=gtx&sl=auto&tl=zh-CN&dt=t&q=' + q, {
+        headers: { 'user-agent': UA, 'accept': '*/*' },
+        signal: AbortSignal.timeout(12000)
+      });
+      if (!r.ok) { console.log('  gtx', r.status); continue; }
+      const j = await r.json().catch(() => null);
+      const out = ((j && j[0]) || []).map(x => (x && x[0]) || '').join('').trim();
+      if (out) return out;
+    } catch (e) { console.log('  gtx err', e && e.message); }
   }
   return null;
+}
+
+/* Bing 网页翻译（无需密钥）：先取 IG/token，再 POST */
+let BING = { at: 0, ig: '', key: '', token: '' };
+async function bingCtx(force) {
+  if (!force && BING.ig && Date.now() - BING.at < 8 * 60 * 1000) return BING;
+  try {
+    const r = await fetch('https://www.bing.com/translator', {
+      headers: { 'user-agent': UA, 'accept': 'text/html' },
+      signal: AbortSignal.timeout(20000)
+    });
+    const html = await r.text();
+    const ig = (html.match(/"IG":"([0-9A-F]+)"/) || html.match(/IG:"([0-9A-F]+)"/) || [])[1];
+    const kt = html.match(/params_AbusePreventionHelper\s*=\s*\[?\s*(\d+)\s*,\s*"([^"]+)"\s*,\s*(\d+)/);
+    if (ig && kt) {
+      BING = { at: Date.now(), ig, key: kt[1], token: kt[2] };
+      console.log('  bing ctx ok');
+      return BING;
+    }
+    console.log('  bing ctx 解析失败 ig=' + !!ig + ' kt=' + !!kt);
+  } catch (e) { console.log('  bing ctx err', e && e.message); }
+  return null;
+}
+
+async function bingOne(text) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const ctx = await bingCtx(attempt > 0);
+    if (!ctx) return null;
+    try {
+      const body = new URLSearchParams({
+        fromLang: 'auto-detect', to: 'zh-Hans', text, token: ctx.token, key: ctx.key
+      });
+      const r = await fetch('https://www.bing.com/ttranslatev3?isVertical=1&IG=' + ctx.ig + '&IID=translator.5028', {
+        method: 'POST',
+        headers: { 'user-agent': UA, 'content-type': 'application/x-www-form-urlencoded' },
+        body,
+        signal: AbortSignal.timeout(15000)
+      });
+      const raw = await r.text();
+      if (!r.ok) { console.log('  bing', r.status, raw.slice(0, 60)); continue; }
+      const j = JSON.parse(raw);
+      const out = j && j[0] && j[0].translations && j[0].translations[0] && j[0].translations[0].text;
+      if (out) return out.trim();
+      console.log('  bing 空', raw.slice(0, 80));
+    } catch (e) { console.log('  bing err', e && e.message); }
+  }
+  return null;
+}
+
+/* MyMemory 兜底：单次 ≤480 字符 */
+async function myMemoryOne(text) {
+  try {
+    const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text.slice(0, 480))
+      + '&langpair=en|zh-CN&de=crypto-lab@users.noreply.github.com';
+    const r = await fetch(url, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(15000) });
+    const j = await r.json().catch(() => null);
+    const out = j && j.responseData && j.responseData.translatedText;
+    if (out && !/MYMEMORY WARNING|QUOTA/i.test(out)) return out.trim();
+    console.log('  mymemory', String(out || '').slice(0, 50));
+  } catch (e) { console.log('  mymemory err', e && e.message); }
+  return null;
+}
+
+async function engineOne(text) {
+  return (await bingOne(text)) || (await gtxOne(text)) || (await myMemoryOne(text));
 }
 
 function chunks(text, size = 1200) {
@@ -212,7 +266,7 @@ async function translate(text) {
   if (/[\u4e00-\u9fa5]/.test(t) && !/[a-zA-Z]{4,}/.test(t)) return postFix(t); // 已经是中文
   const out = [];
   for (const c of chunks(t)) {
-    const r = await gtx(c);
+    const r = await engineOne(c);
     if (!r) return null;
     out.push(r);
     await sleep(250);
@@ -254,6 +308,9 @@ function cleanTitle(t, source) {
 function norm(t) {
   return t.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]+/g, ' ').trim().slice(0, 60);
 }
+
+const T0 = Date.now();
+const overTime = () => Date.now() - T0 > 7 * 60 * 1000;
 
 async function main() {
   const now = Date.now();
@@ -305,7 +362,7 @@ async function main() {
 
   const list = [];
   for (const it of candidates) {
-    if (list.length >= KEEP) break;
+    if (list.length >= KEEP || overTime()) break;
     const titleZh = await translate(cleanTitle(it.title, it.source));
     if (!titleZh) { console.log('SKIP 标题翻译失败:', it.title.slice(0, 60)); continue; }
 
@@ -315,6 +372,7 @@ async function main() {
     const bodyZh = [];
     let failed = false;
     for (const p of paras.slice(0, BODY_PARAS)) {
+      if (overTime()) { failed = true; break; }
       const z = await translate(p);
       if (!z) { failed = true; break; }
       if (z.length >= 12) bodyZh.push(z);
