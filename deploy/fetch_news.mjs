@@ -20,7 +20,8 @@ const CRYPTO_FEEDS = [
   ['https://cointelegraph.com/rss', 'Cointelegraph'],
   ['https://decrypt.co/feed', 'Decrypt'],
   ['https://www.theblock.co/rss.xml', 'The Block'],
-  ['https://ambcrypto.com/feed/', 'AMBCrypto']
+  ['https://ambcrypto.com/feed/', 'AMBCrypto'],
+  ['https://crypto.news/feed/', 'Crypto News']
 ];
 
 const GOOGLE_QUERIES = [
@@ -30,7 +31,9 @@ const GOOGLE_QUERIES = [
   'https://news.google.com/rss/search?q=COREDAO+when:14d&hl=en-US&gl=US&ceid=US:en',
   'https://news.google.com/rss/search?q=%22CORE%22+crypto+token+when:14d&hl=en-US&gl=US&ceid=US:en',
   'https://news.google.com/rss/search?q=%22Coredao_Org%22&hl=en-US&gl=US&ceid=US:en',
-  'https://news.google.com/rss/search?q=%22CORE%22+bitcoin+staking+DAO&hl=en-US&gl=US&ceid=US:en'
+  'https://news.google.com/rss/search?q=%22CORE%22+bitcoin+staking+DAO&hl=en-US&gl=US&ceid=US:en',
+  'https://news.google.com/rss/search?q=%22Core+DAO%22+when:30d&hl=en-US&gl=US&ceid=US:en',
+  'https://news.google.com/rss/search?q=%22CORE%22+token+crypto+news+when:30d&hl=en-US&gl=US&ceid=US:en'
 ];
 
 const BAD = /coreweave|core scientific|core inflation|hardcore|core\s*weave|corepower|corebridge|corestate|encore|score|apple core/i;
@@ -320,7 +323,8 @@ function chunks(text, size = 1200) {
 async function translate(text) {
   const t = String(text || '').replace(/\s+/g, ' ').trim();
   if (!t) return '';
-  if (/[\u4e00-\u9fa5]/.test(t) && !/[a-zA-Z]{4,}/.test(t)) return postFix(t); // 已经是中文
+  const zh = (t.match(/[\u4e00-\u9fa5]/g) || []).length;
+  if (zh / t.length > 0.3) return postFix(t); // 已经是中文
   const out = [];
   for (const c of chunks(t)) {
     const r = await engineOne(c);
