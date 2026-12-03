@@ -23,6 +23,8 @@ const GOOGLE_QUERIES = [
 ];
 
 const BAD = /coreweave|core scientific|core inflation|hardcore|core inflation|core\s*weave|corepower|corebridge|corestate|encore|score|core asset|apple core/i;
+// 非新闻类页面（行情页、换算器、项目库）一律排除
+const NOT_NEWS = /convert\b|\bto usd\b|price (today|live|prediction)|live price|calculator|how to buy|market ?cap|portfolio,? fundraising|investments?,? portfolio|price chart|\bprice\b.*\busd\b|coin ?market|exchange rate|历史价格|今日价格|最新价格|行情/i;
 const GOOD = /core\s*dao|coredao|\$core|\bcore\s*token\b|\bcore\b.*\b(btcfi|bitcoin|staking|blockchain|defi|mainnet)\b|\b(btcfi|bitcoin\s*staking)\b.*\bcore\b/i;
 
 async function get(url, timeout = 15000) {
@@ -120,7 +122,8 @@ async function main() {
     if (!xml) continue;
     const items = parseRss(xml, 'Google News').filter(it => {
       const blob = it.title + ' ' + it.desc;
-      if (BAD.test(blob)) return false;
+      if (BAD.test(blob) || NOT_NEWS.test(it.title)) return false;
+      if (it.title.replace(/\s+/g, ' ').length < 18) return false;
       return GOOD.test(blob + ' core dao core token');
     }).slice(0, 6);
     pool.push(...items);
@@ -135,7 +138,7 @@ async function main() {
     if (!prev || (it.ts || 0) > (prev.ts || 0)) map.set(k, it);
   }
   const list = [...map.values()]
-    .filter(it => /coredao\.org/i.test(it.url) ? true : GOOD.test(it.title + ' ' + it.desc))
+    .filter(it => /coredao\.org/i.test(it.url) ? true : (GOOD.test(it.title + ' ' + it.desc) && !NOT_NEWS.test(it.title)))
     .sort((a, b) => (b.ts || 0) - (a.ts || 0))
     .slice(0, KEEP)
     .map(it => ({
