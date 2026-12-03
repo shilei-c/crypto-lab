@@ -1,0 +1,36 @@
+name: probe
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Redirect follow
+        run: |
+          U='https://news.google.com/rss/articles/CBMiWkFVX3lxTFBTTWtHbTFTQTloUTRsMVBmSzR1YU1RQnRyMjBnX1BzaUwxb3p5WEtiZU56andacDFGOEplLXJ2d3hNb2pVNWctVi1MSHZnTWpLN00tUWZ4REhZQQ?oc=5'
+          echo "--- curl -IL ---"
+          curl -sIL -m 20 -A "Mozilla/5.0" "$U" | grep -iE "^HTTP|^location" | head -10
+          echo "--- curl -L final ---"
+          curl -s -L -m 25 -A "Mozilla/5.0" -o /tmp/a.html -w "code=%{http_code} final=%{url_effective} size=%{size_download}\n" "$U"
+          head -c 400 /tmp/a.html; echo
+      - name: Translate endpoint
+        run: |
+          echo "--- gtx ---"
+          curl -s -m 15 -A "Mozilla/5.0" "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q=Core%20DAO%20token%20falls%2020%25%20in%20a%20week" | head -c 300; echo
+          echo "--- lingva ---"
+          curl -s -m 15 "https://lingva.ml/api/v1/en/zh/Core%20DAO%20token%20falls" | head -c 200; echo
+          echo "--- mymemory ---"
+          curl -s -m 15 "https://api.mymemory.translated.net/get?q=hello&langpair=en|zh-CN" | head -c 200; echo
+      - name: Article body extract
+        run: |
+          node -e "
+          (async()=>{
+            const r=await fetch('https://cointelegraph.com/news/bitcoin-core-bug-disclosure',{headers:{'user-agent':'Mozilla/5.0'}});
+            console.log('status',r.status,r.url);
+            const h=await r.text();
+            const ps=[...h.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map(m=>m[1].replace(/<[^>]+>/g,'').trim()).filter(t=>t.length>60);
+            console.log('paras',ps.length); console.log(ps.slice(0,2).join('\n---\n').slice(0,400));
+          })();"
