@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f5f7">
-<meta name="description" content="模拟交易实验室 · CORE / MERL / STX / BABY / MMT 五币，欧易真实行情，20 条规则自动回测">
-<title>模拟交易实验室 · 五币规则回测</title>
+<meta name="description" content="模拟交易实验室 · CORE / MERL / STX / BABY / MMT / ZBCN 六币，欧易真实行情，统一策略自动回测">
+<title>模拟交易实验室 · 六币规则回测</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23ff9f0a'/><text x='50' y='68' font-size='46' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>CL</text></svg>">
 <link rel="stylesheet" href="assets/v2.css">
 <!-- build 20261201a -->
@@ -18,7 +18,7 @@
         <div class="brand-logo">CL</div>
         <div>
           <div class="brand-title">模拟交易实验室</div>
-          <div class="brand-sub">CORE · MERL · STX · BABY · MMT · 4H · 21 条规则回测</div>
+          <div class="brand-sub">CORE · MERL · STX · BABY · MMT · ZBCN · 4H · 统一策略回测</div>
         </div>
       </div>
       <div class="top-actions">
@@ -37,6 +37,7 @@
       <div class="ticker-item"><div class="pair-name">STX / USDT</div><div class="pair-sub">加载中…</div><div class="ticker-price">—</div><div class="ticker-change">—</div></div>
       <div class="ticker-item"><div class="pair-name">BABY / USDT</div><div class="pair-sub">加载中…</div><div class="ticker-price">—</div><div class="ticker-change">—</div></div>
       <div class="ticker-item"><div class="pair-name">MMT / USDT</div><div class="pair-sub">加载中…</div><div class="ticker-price">—</div><div class="ticker-change">—</div></div>
+      <div class="ticker-item"><div class="pair-name">ZBCN / USDT</div><div class="pair-sub">加载中…</div><div class="ticker-price">—</div><div class="ticker-change">—</div></div>
     </section>
 
     <div class="status-bar" id="statusBar" hidden>
@@ -67,7 +68,7 @@
     <section class="section-head">
       <div>
         <h2>策略收益总览</h2>
-        <p class="section-sub">五币并列 · 4 小时 K 线 · 21 条规则同数据横评 · 含 0.1% 手续费 + 0.05% 滑点 · 区间收益＝期末权益 ÷ 期初权益 − 1</p>
+        <p class="section-sub">六币并列 · 4 小时 K 线 · 同一策略同数据横评 · 含 0.1% 手续费 + 0.05% 滑点 · 区间收益＝期末权益 ÷ 期初权益 − 1</p>
       </div>
     </section>
     <div class="segmented" id="winTabs"></div>
@@ -106,7 +107,7 @@
 
     <section class="card">
       <div class="card-head">
-        <h3>五币综合榜</h3>
+        <h3>六币综合榜</h3>
         <span class="muted-note">收益为主 · 回撤打折 · 五区间加权</span>
       </div>
       <div class="table-scroll">
@@ -126,7 +127,7 @@
       <div class="card-head">
         <h3>币价走势（区间起点＝100）</h3>
       </div>
-      <p class="chart-hint">同一区间内五币归一化走势，看谁在跌谁在涨；图例为当前价格。</p>
+      <p class="chart-hint">同一区间内六币归一化走势，看谁在跌谁在涨；图例为当前价格。</p>
       <div class="legend" id="chartLegend"></div>
       <div class="chart-wrap"><canvas id="priceChart"></canvas></div>
     </section>
@@ -155,7 +156,7 @@
       <div class="card-head"><h3>数据来源与自动采集</h3></div>
       <div class="foot-note" style="border-top:0">
         <p style="margin:0 0 8px">最新一次采集：<b id="dataStamp">—</b></p>
-        <p style="margin:0 0 8px">数据链路：GitHub Actions 每 15 分钟抓取欧易 OKX 现货行情与 4 小时 K 线并存盘，页面直接读云端文件；海外节点另有一套 Cloudflare Worker 边缘采集，互为备份。</p>
+        <p style="margin:0 0 8px">覆盖币种：CORE / MERL / STX / BABY / MMT / ZBCN 六个（ZBCN 即 Zebec Network）。数据链路：GitHub Actions 每 15 分钟抓取欧易 OKX 现货行情与 4 小时 K 线并存盘，页面直接读云端文件；海外节点另有一套 Cloudflare Worker 边缘采集，互为备份。</p>
         <p style="margin:0">口径：4 小时 K 线（欧易原生 4H，与交易所对齐），最长 12 个月；只做多、不加杠杆；信号在 K 线收盘确认、下一根开盘成交。历史回测不代表未来表现，不构成投资建议。</p>
       </div>
     </section>
@@ -163,7 +164,7 @@
     <section class="card" id="unifiedNote">
       <div class="card-head"><h3>统一策略口径说明</h3></div>
       <div class="foot-note" style="border-top:0">
-        <p style="margin:0">「统一策略」＝ 五币共用「攻守兼备 8/21（自适应仓位·分批止盈版）」：入场只需 4H 收盘 EMA8 上穿 EMA21 且 RSI14<72，不再设量能与日线趋势门槛（这两个门槛在近一年样本里挡掉了大部分反转行情，是收益下滑的主因）；仓位 = min(100%, 12%÷(2.6×ATR14÷价格))，单笔风险敞口不超过总资金 12%，波动越大仓位越小。离场任一触发即清仓：4H 死叉、RSI14>84、收盘跌破均价−2.6×ATR、收盘跌破持仓期最高收盘×(1−max(12%,2.6ATR÷最高价))；浮盈超 20% 后移动止损收紧至 10%；浮盈达 4×ATR 先减半仓止盈、剩余仓位继续跟随（每次持仓只做一次）；卖出后冷却 16 根 4H（约 2.7 天），且 RSI14 回落至 55 以下或收盘站上 EMA21 满 1 根才可再入场；止损入场即锁定、只上移不下移，全程只认 4H 收盘价，盘中穿刺不计。固定不随数据漂移，可实盘复现；「持币不动」＝ 区间首根开盘全仓买入、持有到期末；超额＝统一策略 − 持币不动；成交笔数＝区间内买入+卖出的成交条数。表末一行为五币平均。</p>
+        <p style="margin:0">「统一策略」＝ 六币共用「攻守兼备 8/21（自适应仓位·分批止盈版）」：入场只需 4H 收盘 EMA8 上穿 EMA21 且 RSI14<72，不再设量能与日线趋势门槛（这两个门槛在近一年样本里挡掉了大部分反转行情，是收益下滑的主因）；仓位 = min(100%, 12%÷(2.6×ATR14÷价格))，单笔风险敞口不超过总资金 12%，波动越大仓位越小。离场任一触发即清仓：4H 死叉、RSI14>84、收盘跌破均价−2.6×ATR、收盘跌破持仓期最高收盘×(1−max(12%,2.6ATR÷最高价))；浮盈超 20% 后移动止损收紧至 10%；浮盈达 4×ATR 先减半仓止盈、剩余仓位继续跟随（每次持仓只做一次）；卖出后冷却 16 根 4H（约 2.7 天），且 RSI14 回落至 55 以下或收盘站上 EMA21 满 1 根才可再入场；止损入场即锁定、只上移不下移，全程只认 4H 收盘价，盘中穿刺不计。固定不随数据漂移，可实盘复现；「持币不动」＝ 区间首根开盘全仓买入、持有到期末；超额＝统一策略 − 持币不动；成交笔数＝区间内买入+卖出的成交条数。表末一行为六币平均。</p>
       </div>
     </section>
 

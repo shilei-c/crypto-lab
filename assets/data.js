@@ -17,7 +17,8 @@
     { sym: 'MERL', name: 'Merlin Chain', okx: 'MERL-USDT', gate: 'MERL_USDT', hue: 268 },
     { sym: 'STX',  name: 'Stacks',       okx: 'STX-USDT',  gate: 'STX_USDT',  hue: 210 },
     { sym: 'BABY', name: 'Babylon',      okx: 'BABY-USDT', gate: 'BABY_USDT', hue: 330 },
-    { sym: 'MMT',  name: 'MMT',          okx: 'MMT-USDT',  gate: 'MMT_USDT',  hue: 160 }
+    { sym: 'MMT',  name: 'MMT',          okx: 'MMT-USDT',  gate: 'MMT_USDT',  hue: 160 },
+    { sym: 'ZBCN', name: 'Zebec Network',okx: 'ZBCN-USDT', gate: 'ZBCN_USDT', hue: 190 }
   ];
 
   var SOURCE_LABEL = {

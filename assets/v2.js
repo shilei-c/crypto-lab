@@ -5,8 +5,8 @@
   var B = window.Backtest, M = window.Market;
 
   var WIN_LABEL = { '7d': '1 周', '1m': '1 个月', '3m': '3 个月', '6m': '6 个月', '12m': '12 个月' };
-  var COLORS = { CORE: '#0a84ff', MERL: '#ff9f0a', STX: '#bf5af2', BABY: '#30d158', MMT: '#ff453a' };
-  // ruleId：五币共用的统一策略「攻守兼备 8/21」（固定不漂移，保证可实盘复现）
+  var COLORS = { CORE: '#0a84ff', MERL: '#ff9f0a', STX: '#bf5af2', BABY: '#30d158', MMT: '#ff453a', ZBCN: '#00c7be' };
+  // ruleId：六币共用的统一策略「攻守兼备 8/21」（固定不漂移，保证可实盘复现）
   var CFG = { capital: 10000, fee: 0.001, slip: 0.0005, ruleId: 'guard_8_21' };
 
   var S = {
@@ -148,7 +148,7 @@
     n = n || 1;
     var abh = sum.bh / n, ast = sum.uni / n, aex = ast - abh;
     rows += '<tr class="cmp-avg">' +
-      '<td><b>五币平均</b></td>' +
+      '<td><b>六币平均</b></td>' +
       '<td class="' + colCls(ast) + '"><b>' + fmtPct(ast) + '</b></td>' +
       '<td class="' + colCls(abh) + '">' + fmtPct(abh) + '</td>' +
       '<td class="' + colCls(aex) + '">' + (aex >= 0 ? '+' : '') + (aex * 100).toFixed(0) + 'pp</td>' +
@@ -158,7 +158,7 @@
   }
 
   /* ---------- 区间收益表 ---------- */
-  /* ---------- 五币综合榜 ---------- */
+  /* ---------- 六币综合榜 ---------- */
   function renderScore() {
     var wins = B.WINDOWS;
     $('#scoreBody').innerHTML = S.result.ranking.map(function (r, i) {
@@ -184,7 +184,7 @@
   function renderTrades() {
     var tabs = $('#tradeTabs'), body = $('#tradeBody');
     if (!tabs || !body || !S.result) return;
-    var order = ['CORE', 'MERL', 'STX', 'BABY', 'MMT'];
+    var order = ['CORE', 'MERL', 'STX', 'BABY', 'MMT', 'ZBCN'];
     var list = order.filter(function (s2) { return !!S.result.symbols[s2]; });
     if (!S.trSym || list.indexOf(S.trSym) < 0) S.trSym = list[0];
     tabs.innerHTML = list.map(function (sym) {
@@ -306,7 +306,7 @@
     // 规则库只展示实际在跑的统一策略这一条，其余历史候选规则不再列出
     var list = all.filter(function (r) { return r.id === uid; });
     if (!list.length) list = all.slice(0, 1);
-    $('#rulesSub').textContent = '当前只跑 1 条统一策略（' + (list[0] ? list[0].name : '—') + '）·「' + WIN_LABEL[S.win] + '」五币等权平均 · 只做多 · 信号收盘确认、下一根开盘成交';
+    $('#rulesSub').textContent = '当前只跑 1 条统一策略（' + (list[0] ? list[0].name : '—') + '）·「' + WIN_LABEL[S.win] + '」六币等权平均 · 只做多 · 信号收盘确认、下一根开盘成交';
     $('#ruleList').innerHTML = list.map(function (r, i) {
       var on = (r.id === uid);
       return '<div class="rule-row' + (on ? ' rule-on' : '') + '">' +
@@ -318,7 +318,7 @@
         '</div>' +
         '<div class="rule-metrics">' +
           '<div class="rule-ret ' + colCls(r.ret) + '">' + fmtPct(r.ret) + '</div>' +
-          '<div class="rule-mdd">均回撤 ' + fmtPct(-r.mdd) + ' · 五币合计 ' + totFills + ' 笔成交</div>' +
+          '<div class="rule-mdd">均回撤 ' + fmtPct(-r.mdd) + ' · 六币合计 ' + totFills + ' 笔成交</div>' +
         '</div>' +
       '</div>';
     }).join('');

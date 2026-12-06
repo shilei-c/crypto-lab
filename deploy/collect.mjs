@@ -2,7 +2,7 @@
    collect.mjs — 7×24 无人值守行情采集（GitHub Actions 运行）
    -----------------------------------------------------------
    做的事：
-     1. 拉欧易全部现货 ticker（1 个请求），抽取 5 个币，写 data/snapshot.json
+     1. 拉欧易全部现货 ticker（1 个请求），抽取 6 个币，写 data/snapshot.json
      2. 每次刷新 4H K 线：只取最近 300 根做增量合并，写 data/k/<SYM>.json
         首次或数据缺失时自动全量回补 12 个月（约 2200 根）
    运行环境：GitHub Actions（境外网络，可直连 www.okx.com）
@@ -18,7 +18,8 @@ const SYMBOLS = [
   { sym: 'MERL', inst: 'MERL-USDT' },
   { sym: 'STX',  inst: 'STX-USDT'  },
   { sym: 'BABY', inst: 'BABY-USDT' },
-  { sym: 'MMT',  inst: 'MMT-USDT'  }
+  { sym: 'MMT',  inst: 'MMT-USDT'  },
+  { sym: 'ZBCN', inst: 'ZBCN-USDT' }
 ];
 
 const STEP = 4 * 3600 * 1000; // 4 小时一根

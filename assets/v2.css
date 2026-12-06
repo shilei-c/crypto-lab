@@ -37,7 +37,7 @@ button{font-family:inherit}
 .card+.card,.card+.segmented,.segmented+.card{margin-top:14px}
 
 /* 行情条 */
-.ticker-card{padding:6px 8px;margin-bottom:16px;background:linear-gradient(120deg,#ffffff 0%,#fffaf0 100%);display:grid;grid-template-columns:repeat(5,1fr)}
+.ticker-card{padding:6px 8px;margin-bottom:16px;background:linear-gradient(120deg,#ffffff 0%,#fffaf0 100%);display:grid;grid-template-columns:repeat(6,1fr)}
 .ticker-item{display:flex;flex-direction:column;padding:11px 12px;min-width:0;overflow:hidden}
 .ticker-item+.ticker-item{border-left:.5px solid var(--line)}
 .pair-name{font-size:13px;font-weight:700;letter-spacing:-.3px;white-space:nowrap;display:flex;align-items:center;gap:6px}
