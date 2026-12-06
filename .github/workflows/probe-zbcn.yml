@@ -1,0 +1,23 @@
+name: probe-zbcn
+on:
+  workflow_dispatch:
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        run: |
+          echo "== OKX instruments ZBCN-USDT =="
+          curl -s --max-time 20 "https://www.okx.com/api/v5/public/instruments?instType=SPOT&instId=ZBCN-USDT" | head -c 1200
+          echo
+          echo "== OKX ticker ZBCN-USDT =="
+          curl -s --max-time 20 "https://www.okx.com/api/v5/market/ticker?instId=ZBCN-USDT" | head -c 800
+          echo
+          echo "== OKX instruments ZBC-USDT (old) =="
+          curl -s --max-time 20 "https://www.okx.com/api/v5/public/instruments?instType=SPOT&instId=ZBC-USDT" | head -c 600
+          echo
+          echo "== Gate ZBCN 4h oldest reachable (to=2025-01-01) =="
+          curl -s --max-time 20 "https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=ZBCN_USDT&interval=4h&limit=2&to=1735689600" | head -c 400
+          echo
+          echo "== Gate ZBCN 4h recent count bytes =="
+          curl -s --max-time 20 "https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=ZBCN_USDT&interval=4h&limit=1000&to=$(date +%s)" | wc -c
