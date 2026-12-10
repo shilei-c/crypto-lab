@@ -1,19 +1,19 @@
 {
-  "updatedAt": 1796846791,
+  "updatedAt": 1796933994,
   "items": [
     {
-      "title": "随着DeFi TVL保持在34.2万美元附近，Core DAO链每周DEX交易量上涨66%",
+      "title": "随着DeFi TVL保持在34.2万美元左右，Core DAO链每周DEX交易量增长66%",
       "titleEn": "Core DAO Chain Weekly DEX Volume Rises 66% as DEFI TVL Stays Near $342,000",
       "url": "https://cryptonews.net/news/defi/33832555/",
       "source": "Cryptonews.net",
       "date": "2026-12-01",
       "body": [
-        "根据DefiLlama的数据，尽管该网络上DeFi的总锁定价值（TVL）仍维持在约34.2万美元，但Core DAO链上的每周去中心化交易所（DEX）交易量已增长约66%。",
+        "根据DefiLlama的数据，尽管该网络上DeFi的总锁定价值（TVL）仍约为34.2万美元，但Core DAO链上的每周去中心化交易所（DEX）交易量已增长约66%。",
         "该链每天仍处理约4.4万笔交易，拥有约1900个活跃地址。该网络上的稳定币总额约为70.8万美元。根据DefiLlama的数据，TVL最高的协议是B14G、Molten和Colend。",
-        "Core曾拥有数亿美元的TVL，预计2024年和2025年的峰值将超过5亿美元。此后，活动大幅下降，目前集中在少数几个协议中。DEX的增长由ArcherSwap引领。",
-        "该网络的代币价格也已下跌：CORE在一年内下跌了94%，并且在Chainlink CCIP于11月30日停止对Core和其他十个网络的支持后，该链失去了跨链连接。",
-        "从如此低的基数上涨66%，按美元计算仅相当于小幅变化。TVL接近34.2万美元，而峰值超过5亿美元，该链仅保留了其先前流动性的极小一部分。这些数字表明使用情况正在趋于稳定，而非正在恢复。",
-        "更新的活动可能会有所帮助。Memeko的meme币发行平台于11月下旬在Core主网上线，这可能会增加交易量。一个悬而未决的问题是，交易量的增加是否会转化为更深的流动性和更广泛的活跃协议，而这正是持续复苏所需要的。"
+        "Core曾拥有数亿美元的TVL，预计2024年和2025年的峰值将超过5亿美元。此后，活动大幅下降，目前集中在少数几个协议中。DEX的增长正由ArcherSwap引领。",
+        "该网络的代币价格也随之下跌：CORE在一年内下跌了94%，并且在Chainlink CCIP于11月30日停止对Core和另外十个网络的支持后，该链失去了跨链连接。",
+        "从如此低的基数上涨66%，以美元计相当于适度的变化。TVL接近34.2万美元，而峰值超过5亿美元，该链仅保留了其先前流动性的极小一部分。这些数字表明使用情况趋于稳定而非恢复。",
+        "新的活动可能会有所帮助。Memeko的meme 币发射平台于11月下旬在Core主网上线，这可能会增加交易量。一个悬而未决的问题是，交易量的增加是否会转化为更深的流动性和更广泛的活跃协议，而这正是持续复苏所需要的。"
       ]
     },
     {
@@ -23,29 +23,29 @@
       "source": "Cryptonews.net",
       "date": "2026-11-30",
       "body": [
-        "Core DAO的原生代币CORE在过去24小时内下跌了约6%，在过去7天内下跌了20%以上，延续了长期的下跌走势。CoinGecko的数据显示，其市值约为1220万美元。",
-        "该代币在过去30天内下跌了约43%，在过去一年内下跌了约94%。与2023年2月的6.14美元高点相比，跌幅约为99.9%。",
-        "此举似乎并非全市场性的。CORE 的表现落后于比特币和更广泛的智能合约板块，且在下跌日期的交易量有所增加，这表明抛售仍在持续。从技术面来看，价格位于关键移动平均线下方，且看不到明显的催化因素。",
-        "CoinGecko列出了流通中的约16亿枚CORE，而最大供应量为21亿枚。这使完全摊薄估值约为1650万美元，仅略高于当前的市值。",
-        "由于大部分供应量已在流通，压力来自现有持有者的抛售，而非大量新解锁。99.9%的回撤也意味着近期价格走势几乎没有支撑作用，因此K线图几乎没有参考点。",
-        "该网络近期有新消息。Core DAO的生态系统迎来了Memekomeme 币的上线，该项目在Core主网上线后，首小时交易量就突破了1万美元。但这一活动并未扭转该代币的下跌趋势。此外，Chainlink CCIP于11月30日停止对11条区块链的支持，其中就包括Core。目前的一个悬而未决的问题是，链上使用能否抵消抛售压力。"
+        "Core DAO的原生代币CORE在过去24小时内下跌了约6%，在过去7天内下跌了20%以上，延续了长期的下跌走势。CoinGecko数据显示，其市值约为1220万美元。",
+        "该代币在30天内下跌了约43%，在过去一年内下跌了约94%。与2023年2月的6.14美元高点相比，跌幅约为99.9%。",
+        "此举似乎并非市场普遍现象。CORE 的表现落后于比特币和更广泛的智能合约板块，且在下跌日期的交易量有所增加，这表明抛售仍在持续。从技术面来看，价格位于关键移动平均线下方，且看不到明显的催化因素。",
+        "CoinGecko列出了流通中的约16亿枚CORE，而其最大供应量为21亿枚。这使完全摊薄估值约为1650万美元，仅略高于当前的市值。",
+        "由于大部分供应量已在流通，压力来自现有持有者的抛售，而非大量新解锁。99.9% 的回撤也使得近期价格历史几乎无法提供支撑，因此K线图几乎没有参考点。",
+        "该网络近期有新消息。Core DAO的生态系统迎来了Memekomeme 币的启动平台在Core主网上线，其在首小时内的交易量就超过了1万美元。这一活动并未扭转该代币的下跌趋势。另外，Chainlink CCIP于11月30日停止了对11条区块链的支持，其中就包括Core。一个悬而未决的问题是，链上使用是否能够抵消抛售压力。"
       ]
     },
     {
-      "title": "随着链上TVL的缩减，ArcherSwap占几乎所有Core DAO DEX交易量的比例",
+      "title": "随着链上TVL的缩水，ArcherSwap几乎占据了所有Core DAO DEX的交易量",
       "titleEn": "ArcherSwap Accounts for Nearly All Core DAO DEX Volume as Chain TVL Shrinks",
       "url": "https://cryptonews.net/news/defi/33796174/",
       "source": "Cryptonews.net",
       "date": "2026-11-23",
       "body": [
-        "据 DeFiLlama 称，ArcherSwap 几乎占据了 Core (@Coredao_Org) 上所有去中心化交易所 (DEX) 的交易量，使得比特币链上的交易市场规模较小且高度集中。",
-        "该协议的 7 天交易量约为 37,000 美元，24 小时交易量约为 4,000 美元。Core 上的每周 DEX 交易量较最近的快照增长了约 16.5%，达到近 38,000 美元，这使得 ArcherSwap (@Archerswapcore) 成为网络上链上交换的主要场所。",
-        "其他跟踪器也表明了同样的观点。CoinGecko 的 Core DEX 排名列出了 ArcherSwap，在其快照时占据了 24 小时交易量的 95.1%。DeFiLlama 的 Core DEX 页面也将 ArcherSwap 列为交易量最大的协议，领先于 IcecreamSwap 和 Sushi。",
-        "规模较小。源数据显示，Core 的 DeFi TVL 总额约为 373,000 美元，仅是该链早年公布​​的数字的一小部分。2024 年，Cointelegraph 报道称，Core 的 TVL 为 3.144 亿美元，已成为最大的比特币侧链。",
-        "Core 的 DeFi 足迹最近几周急剧缩小。根据 cryptonews.net 的数据，截至 11 月 1 日，DeFiLlama 的数据显示 DeFi 总锁定价值约为 328 万美元，其中 b14g 占 281 万美元。同一份报告指出，每日 DEX 交易量仅为 5,676 美元。b14g 协议是 10 月 31 日发生的一次事件的主题，其中通过该协议质押的约 9700 万美元 CORE 在未经授权的情况下被撤回。据 cryptonews.net 援引 TokenPost.Core DAO 的消息称，网络本身并未受到损害。",
-        "DeFiLlama 的链页面显示，截至 11 月 13 日，Core 的 DeFi TVL 为 198 万美元，24 小时 DEX 交易量为 7,343 美元。快照和数据提供商之间的数字有所不同，Core 上的 TVL 一直不稳定。",
-        "ArcherSwap 背后的团队还在 11 月中下旬推出了一个带有内部 DEX 聚合器的新平台，并在 Memecoin 预计在 Core 上发布之前与 Memeko (@memekodotfun) 启动板合作。该活动是否能提高交易量从目前的低基数仍有待观察。",
-        "DeFiLlama：CORE DEX 交易量排名 DeFiLlama：核心 DeFi TVL、费用和收入 Cryptonews.net：Core DAO 总锁定价值降至约 200 万美元"
+        "据DeFiLlama的数据，ArcherSwap几乎占据了Core（@Coredao_Org）上所有去中心化交易所（DEX）的交易量，导致与比特币关联的这条链的交易市场规模很小且高度集中。",
+        "该协议的7天交易量约为3.7万美元，24小时交易量约为4000美元。Core上的每周DEX交易量较近期快照增加了约16.5%，达到近3.8万美元，这使得ArcherSwap（@Archerswapcore）成为该网络上链上掉期的主要场所。",
+        "其他跟踪器也指向了同一方向。在CoinGecko对核心DEX的排名中，ArcherSwap在快照时占24小时交易量的95.1%。DeFiLlama的核心DEX页面也将ArcherSwap列为按交易量计算的最大协议，领先于IcecreamSwap和Sushi。",
+        "规模较小。在源数据中，Core的DeFi总TVL约为37.3万美元，仅为该链前几年公布数字的一小部分。2024年，Cointelegraph报道称，Core的TVL为3.144亿美元，已成为最大的比特币侧链。",
+        "据cryptonews.net报道，近几周来，Core的DeFi影响力大幅缩小。截至11月1日的DeFiLlama数据显示，DeFi总TVL约为328万美元，其中b14g占281万美元。同一份报告指出，DEX的日交易量仅为5676美元。据cryptonews.net援引TokenPost的报道，b14g协议于10月31日发生一起事件，其中约有9700万美元的$CORE质押代币被未经授权地提现。Core DAO表示，网络本身并未受到损害。",
+        "截至11月13日，DeFiLlama的链页面显示，Core的DeFi TVL为198万美元，24小时DEX交易量为7343美元。快照和数据提供商之间的数据存在差异，Core的TVL一直波动不定。",
+        "ArcherSwap背后的团队还在11月中下旬推出了一个带有内部DEX聚合器的新平台，并正在与Memeko（@memekodotfun）启动平台合作，为即将到来的Core上的meme 币上线做准备。该活动能否将交易量从目前的低基数提升上来还有待观察。",
+        "DeFiLlama：Core DEX交易量排名DeFiLlama：Core DeFi总锁仓价值、费用和收入Cryptonews.net：Core DAO总锁仓价值降至约200万美元"
       ]
     },
     {
@@ -55,31 +55,31 @@
       "source": "Cryptonews.net",
       "date": "2026-11-20",
       "body": [
-        "Memeko (@Memekodotfun) 已在 Core (@Coredao_Org) 上设定了官方主网启动日期，为与比特币一致的 $CORE 网络带来了专用的 meme 代币启动板。启动计划于世界标准时间 2026 年 11 月 25 日星期三中午 12:00 进行。",
-        "Memeko 被描述为一个模因代币启动引擎。创建者可以设置bonding curve、管理初始流动性、自动销毁代币并通过反射奖励持有者。",
-        "bonding curve是启动板常用的一种定价机制，其中代币的价格根据购买量而变化。自动销毁和反射旨在分别减少供应并与持有者分享奖励。",
-        "该平台将与去中心化交易所 ArcherSwap (@archerswapcore) 合作推出。ArcherSwap 将为新代币的二级市场交易提供流动性，为 Memeko 上创建的代币提供发布后进行交易的场所。",
-        "主网日期遵循早期的社区流程。行业报道报道称",
-        "Core 是一个第 1 层网络，根据 Reflexivity Research 的说法，它是第一个与比特币一致的以太坊虚拟机 (EVM) 区块链，使用称为 Satoshi Plus 的共识机制。该设计将比特币挖矿与委托权益证明相结合。根据 Gate 的解释，ArcherSwap 是网络上成熟的去中心化交易所之一，它是建立在Core 链上的去中心化交易所。",
-        "对于 Core 来说，meme 启动板将为主要围绕比特币质押和 DeFi 构建的生态系统添加一个面向零售的应用程序。它是否吸引持续的活动将取决于 11 月 25 日发布后创建者的采用和交易量。Meme 代币通常具有高风险和波动性，用户应在交易前研究任何代币。",
-        "Cryptonews.net：Memeko 提议在Core DAO 区块链上部署 Meme Launchpad",
-        "Gate Learn：什么是Archerswap，Core 链上的去中心化交易所"
+        "Memeko (@Memekodotfun) 已确定在Core (@Coredao_Org) 上正式上线主网的日期，为与比特币兼容的$CORE网络带来一个专门的meme 币发射平台。上线时间定于北京时间2026年11月26日凌晨8:00。",
+        "Memeko被描述为一种meme 币发行引擎。创作者可以设置bonding曲线、管理初始流动性、自动化代币销毁，并通过反射机制奖励持有者。",
+        "bonding curve是Launchpad常用的一种定价机制，其中代币的价格根据已购买的数量而变动。自动销毁和返利分别旨在减少供应量和与持有者分享奖励。",
+        "该平台将与去中心化交易所ArcherSwap（@archerswapcore）合作推出。ArcherSwap将为新代币的二级市场交易提供流动性，为在Memeko上创建的代币提供上线后的交易场所。",
+        "主网上线日期遵循先前的社区流程。行业报道称，",
+        "Core是一个第1层网络，根据Reflexivity Research的说法，它是首个与比特币兼容的以太坊虚拟机（EVM）区块链，采用名为Satoshi Plus的共识机制。该设计将比特币挖矿与委托权益证明相结合。根据Gate的解释，ArcherSwap是该网络上已建立的去中心化交易所之一，也是一个建立在Core链上的去中心化交易所。",
+        "对于Core而言，一个meme 币的启动平台将为主要围绕比特币质押和DeFi构建的生态系统增加一个面向零售的应用程序。它是否能吸引持续的活动将取决于创作者的采用情况以及11月25日上线后的交易量。meme 币通常具有高风险和高波动性，用户在交易前应先对任何代币进行研究。",
+        "Cryptonews.net：Memeko提议在Core DAO区块链上部署Meme Launchpad",
+        "Gate Learn：什么是Archerswap，Core Chain上的去中心化交易所"
       ]
     },
     {
-      "title": "Memeko 提议在具有 100K CORE bonding curve的Core DAO 区块链上部署 Meme Launchpad",
+      "title": "Memeko提议在Core DAO区块链上部署Meme Launchpad，并采用10万枚CORE代币的bonding curve（bonding curve）",
       "titleEn": "Memeko Proposes Meme Launchpad Deployment on Core DAO Blockchain With 100K CORE Bonding Curve",
       "url": "https://cryptonews.net/news/altcoins/33765125/",
       "source": "Cryptonews.net",
       "date": "2026-11-17",
       "body": [
-        "根据目前正在社区审查的一项提案，Memeko (@memekodotfun) 可能会在 Core (@Coredao_Org) 区块链上部署其 meme 创建机制。如果获得批准，它将为网络提供一个专门用于新 meme 代币的启动板。",
-        "去中心化交易所 @archerswapcore正在进行一项民意调查，让$CORE持有者投票决定是否应该在链上部署该协议。投票结果尚未公布。",
-        "根据提议的活动，Launchpad 将从 100K $CORE bonding curve开始。bonding curve是 Launchpad 常用的一种定价机制，其中代币的价格根据购买量而变化。该提案表示，该曲线将在以后增加，以增加流动性和交易量，但没有给出时间表。",
-        "该计划还包括费用共享元素。正如提案中所述，启动板产生的交易费用的 50% 旨在以原生 $CORE 的形式分配给用户。",
-        "Core 是一个与 EVM 兼容的第 1 层网络。根据该项目的网站，它支持自助托管比特币 Stake，让持有者可以通过在比特币区块链上锁定比特币的同时保留托管来获得奖励。同一页面称，CORE 是该网络的原生实用程序和治理代币，固定供应量为 21 亿代币。",
-        "EVM 兼容性与 Launchpad 相关，因为它可以让开发人员重用以太坊式的智能合约和工具。 Bitunix 的一位解释者表示，Core 于 2023 年 1 月推出了主网，并使用连接比特币矿工、比特币质押者和 CORE 持有者的 Satoshi Plus 共识机制。",
-        "该提案仍处于早期阶段。最终bonding curve大小、启动日期以及费用分配在实践中如何运作等细节将取决于投票结果和相关团队的进一步公告。读者应将这些条款视为提议的条款，而不是确认的条款。"
+        "根据目前正在接受社区审查的一项提案，meme 发行平台Memeko（@memekodotfun）可能会将其迷因创作机制部署在Core（@Coredao_Org）区块链上。如果获得批准，这将为该网络提供一个专门用于新meme 币的发布平台。",
+        "去中心化交易所 @archerswapcore正在进行一项投票，让$CORE持有者就该协议是否应部署在链上进行投票。投票结果尚未公布。",
+        "根据拟议的活动，该启动平台将以10万美元的$COREbonding curve起步。bonding curve是启动平台常用的一种定价机制，其中代币的价格根据其购买量而变动。该提案表示，bonding curve将在稍后日期上调，以增加流动性和交易量，但未给出具体时间表。",
+        "该计划还包括一个费用分摊部分。如提案所述，由Launchpad产生的交易费用的50%将以原生$CORE的形式返还给用户。",
+        "Core是一个与EVM兼容的Layer 1网络。根据该项目的网站，它支持自托管比特币质押，让持有者通过在比特币区块链上锁定比特币来赚取奖励，同时保留托管权。同一页面还指出，CORE是该网络的原生实用和治理代币，其供应量固定为21亿枚代币。",
+        "EVM兼容性对于Launchpad来说至关重要，因为它使开发者能够重复使用以太坊风格的智能合约和工具。Bitunix的一篇解释文章指出，Core于2023年1月推出了其主网，并采用了将比特币矿工、比特币质押者和CORE持有者联系起来的Satoshi Plus共识机制。",
+        "该提案仍处于早期阶段。最终的bonding曲线规模、上线日期以及费用分配在实践中的运作方式等细节将取决于投票结果以及相关团队的进一步公告。读者应将这些条款视为提议而非已确认。"
       ]
     }
   ]
