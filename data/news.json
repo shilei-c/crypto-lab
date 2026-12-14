@@ -1,6 +1,26 @@
 {
-  "updatedAt": 1797192947,
+  "updatedAt": 1797279025,
   "items": [
+    {
+      "title": "Health In Tech, Inc.与Fiwork合作，为HitChain完成了Core 区块链基础设施的搭建",
+      "titleEn": "Health In Tech, Inc. Completes Core Blockchain Infrastructure for HitChain in Collaboration with Fiwork",
+      "url": "https://www.marketscreener.com/news/health-in-tech-inc-completes-core-blockchain-infrastructure-for-hitchain-in-collaboration-with-fiw-ce7850deda8ff627",
+      "source": "www.marketscreener.com",
+      "date": "2026-12-14",
+      "body": [
+        "Health In Tech, Inc.与Fiwork合作，为HitChain完成了Core 区块链基础设施www.marketscreener.com"
+      ]
+    },
+    {
+      "title": "Health In Tech 完成 HitChain 的Core 区块链基础设施，推动隐私保护型医疗索赔和支付解决方案平台走向商业化",
+      "titleEn": "Health In Tech Completes HitChain's Core Blockchain Infrastructure, Advancing Privacy-Preserving Healthcare Claims and Payment Solutions Platform Toward Commerc",
+      "url": "https://finance.yahoo.com/healthcare/articles/health-tech-completes-hitchains-core-123000812.html",
+      "source": "Yahoo Finance",
+      "date": "2026-12-14",
+      "body": [
+        "Health In Tech 完成 HitChain 的Core 区块链基础设施，推动隐私保护型医疗理赔和支付解决方案平台走向商业化 Yahoo Finance"
+      ]
+    },
     {
       "title": "Core DAO的CORE代币一周内下跌20%，一年内下跌94%",
       "titleEn": "Core DAO's CORE Token Falls 20% in a Week and 94% Over a Year",
@@ -10,79 +30,45 @@
       "body": [
         "Core DAO的原生代币CORE在过去24小时内下跌了约6%，在过去7天内下跌了20%以上，延续了长期的下跌走势。CoinGecko数据显示，其市值约为1220万美元。",
         "该代币在30天内下跌了约43%，在过去一年内下跌了约94%。与2023年2月的6.14美元高点相比，跌幅约为99.9%。",
-        "此举似乎并非市场普遍现象。CORE 的表现逊于比特币和更广泛的智能合约板块，且在下跌日期的交易量有所增加，这表明抛售仍在持续。从技术面来看，价格位于关键移动平均线下方，且尚无明显的催化因素出现。",
-        "CoinGecko列出了约16亿枚流通中的CORE，而其最大供应量为21亿枚。这使完全摊薄估值约为1650万美元，仅略高于当前的市值。",
-        "由于大部分供应量已经流通，压力来自现有持有者的抛售，而不是来自大规模的新解锁。99.9%的回撤也使得近期价格历史几乎无法作为支撑，因此图表提供的参考点很少。",
-        "该网络近期有新消息。Core DAO的生态系统迎来了Memekomeme 币的启动平台在Core主网上线，其在首小时的交易量就超过了1万美元。这一活动并未扭转该代币的下跌趋势。此外，Chainlink CCIP于11月30日停止了对11条区块链的支持，其中就包括Core。目前尚不清楚链上使用是否能够抵消抛售压力。"
+        "此举似乎并非市场普遍现象。CORE 的表现落后于比特币和更广泛的智能合约板块，且在下跌日期的交易量有所增加，这表明抛售仍在持续。从技术面来看，价格位于关键移动平均线下方，且尚无明显的催化因素出现。",
+        "据CoinGecko数据显示，在21亿枚的最大供应量中，约有16亿枚CORE在流通。这使完全摊薄估值约为1650万美元，仅略高于当前的市值。",
+        "由于大部分供应量已经流通，压力来自现有持有者的抛售，而不是来自大规模的新解锁。99.9% 的回撤也使得近期价格历史几乎无法提供支撑，因此图表几乎没有参考点。",
+        "该网络近期有新消息。Core DAO的生态系统迎来了Memekomeme 币的启动平台在Core主网上线，其在上线后的第一个小时内交易量就超过了1万美元。这一活动并未扭转该代币的下跌趋势。此外，Chainlink CCIP于11月30日停止了对11条区块链的支持，其中就包括Core。目前的一个悬而未决的问题是，链上使用是否能够抵消抛售压力。"
       ]
     },
     {
-      "title": "随着链上TVL的萎缩，ArcherSwap占了几乎所有Core DAO DEX的交易量",
+      "title": "随着链上TVL的萎缩，ArcherSwap几乎占据了所有Core DAO DEX的交易量",
       "titleEn": "ArcherSwap Accounts for Nearly All Core DAO DEX Volume as Chain TVL Shrinks",
       "url": "https://cryptonews.net/news/defi/33796174/",
       "source": "Cryptonews.net",
       "date": "2026-11-23",
       "body": [
-        "据DeFiLlama的数据，ArcherSwap几乎占了Core（@Coredao_Org）上所有去中心化交易所（DEX）的交易量，导致这条与比特币挂钩的链的交易市场规模很小且高度集中。",
-        "该协议的7天交易量约为3.7万美元，24小时交易量约为4000美元。Core上的每周DEX交易量较近期快照增加了约16.5%，达到近3.8万美元，这使得ArcherSwap（@Archerswapcore）成为该网络上链上掉期的主要场所。",
-        "其他跟踪器也指向同一方向。在CoinGecko的核心DEX排名中，ArcherSwap在快照时占24小时交易量的95.1%。DeFiLlama的核心DEX页面也将ArcherSwap列为按交易量计算的最大协议，领先于IcecreamSwap和Sushi。",
-        "规模较小。在源数据中，Core的DeFi总TVL约为37.3万美元，仅为该链前几年所发布数据的零头。2024年，据Cointelegraph报道，Core的TVL为3.144亿美元，已成为最大的比特币侧链。",
-        "据cryptonews.net报道，近几周来，Core的DeFi影响力急剧缩小。截至11月1日的DeFiLlama数据显示，DeFi总TVL约为328万美元，其中b14g占281万美元。同一份报告指出，DEX的日交易量仅为5676美元。据cryptonews.net援引TokenPost的报道，b14g协议于10月31日发生一起事件，其中约有9700万美元的$CORE质押代币被未经授权地提现。Core DAO表示，网络本身并未受到损害。",
-        "DeFiLlama的链页面显示，截至11月13日，Core的DeFi TVL为198万美元，24小时DEX交易量为7343美元。快照和数据提供商之间的数据存在差异，Core的TVL一直波动不定。",
-        "ArcherSwap背后的团队还在11月中下旬推出了一个带有内部DEX聚合器的新平台，并正在与Memeko（@memekodotfun）Launchpad合作，为即将到来的Corememe 币上线做准备。该活动能否将交易量从目前的低基数提升上来还有待观察。",
-        "DeFiLlama：CORE DEX交易量排名DeFiLlama：Core DeFi总锁仓价值、费用和收入Cryptonews.net：Core DAO总锁仓价值降至约200万美元"
+        "据DeFiLlama的数据，ArcherSwap几乎占了Core（@Coredao_Org）上所有去中心化交易所（DEX）的交易量，这使得与比特币关联的这条链的交易市场规模很小且高度集中。",
+        "该协议的7天交易量约为3.7万美元，24小时交易量约为4000美元。Core上的每周DEX交易量较最近的快照增加了约16.5%，达到近3.8万美元，这使得ArcherSwap（@Archerswapcore）成为该网络上链上掉期的主要场所。",
+        "其他跟踪器也指向了同一方向。在CoinGecko的核心DEX排名中，ArcherSwap在快照时占24小时交易量的95.1%。DeFiLlama的核心DEX页面也将ArcherSwap列为按交易量计算的最大协议，领先于IcecreamSwap和Sushi。",
+        "规模较小。在源数据中，Core的DeFi总TVL约为37.3万美元，仅为该链前几年所发布数据的零头。2024年，Cointelegraph报道称，Core的TVL为3.144亿美元，已成为最大的比特币侧链。",
+        "据cryptonews.net报道，近几周来，Core的DeFi影响力大幅缩小。截至11月1日的DeFiLlama数据显示，DeFi总TVL约为328万美元，其中b14g占281万美元。同一份报告指出，DEX的日交易量仅为5676美元。据cryptonews.net援引TokenPost的报道，b14g协议于10月31日发生一起事件，其中约有9700万美元的$CORE质押代币被未经授权地提现。Core DAO表示，网络本身并未受到损害。",
+        "DeFiLlama的链上页面显示，截至11月13日，Core的DeFi TVL为198万美元，24小时DEX交易量为7,343美元。快照和数据提供商之间的数据存在差异，Core的TVL一直波动不定。",
+        "ArcherSwap背后的团队还在11月中下旬推出了一个带有内部DEX聚合器的新平台，并正在与Memeko（@memekodotfun）启动平台合作，以备在Core上即将推出的meme 币。该活动能否将交易量从目前的低基数提升还有待观察。",
+        "DeFiLlama：CORE DEX交易量排名DeFiLlama：Core DeFi TVL、费用和收入Cryptonews.net：Core DAO总锁定价值降至约200万美元"
       ]
     },
     {
-      "title": "Memeko 将于 11 月 25 日在 Core DAO 上推出 Meme Launchpad 主网",
+      "title": "Memeko 确定于 11 月 25 日在 Core DAO 上推出 Meme Launchpad 主网",
       "titleEn": "Memeko Sets November 25 Mainnet Launch of Meme Launchpad on Core DAO",
       "url": "https://cryptonews.net/news/altcoins/33783463/",
       "source": "Cryptonews.net",
       "date": "2026-11-20",
       "body": [
-        "Memeko（@Memekodotfun）已确定在Core（@Coredao_Org）上正式上线主网的日期，为与比特币兼容的$CORE网络带来一个专门的meme代币发射平台。上线时间定于2026年11月25日星期三，UTC时间中午12:00。",
-        "Memeko被描述为一种meme 币发行引擎。创作者可以设置bonding curve、管理初始流动性、自动化代币销毁，并通过反射机制奖励持有者。",
-        "bonding曲线是一种通常由Launchpad使用的定价机制，其中代币的价格根据已购买的数量而变动。自动销毁和返利分别旨在减少供应量和与持有者分享奖励。",
+        "Memeko（@Memekodotfun）已确定在Core（@Coredao_Org）上正式上线主网的日期，为与比特币相关的$CORE网络带来一个专门的meme 币发射台。上线时间定于2026年11月25日星期三中午12:00（UTC时间）。",
+        "Memeko被描述为一种meme 币发行引擎。创作者可以设置bonding曲线、管理初始流动性、自动化代币销毁，并通过反射机制奖励持有者。",
+        "bonding curve是启动平台常用的一种定价机制，其中代币的价格会根据已购买的数量而变动。自动销毁和返利旨在分别减少供应量和与持有者分享奖励。",
         "该平台将与去中心化交易所ArcherSwap（@archerswapcore）合作推出。ArcherSwap将为新代币的二级市场交易提供流动性，为在Memeko上创建的代币提供上线后的交易场所。",
         "主网上线日期遵循先前的社区流程。行业报道称，",
         "Core是一个Layer 1网络，根据Reflexivity Research的说法，它是首个与比特币兼容的以太坊虚拟机（EVM）区块链，采用名为Satoshi Plus的共识机制。该设计将比特币挖矿与委托权益证明相结合。根据Gate的解释，ArcherSwap是该网络上已建立的去中心化交易所之一，也是一个建立在Core链上的去中心化交易所。",
-        "对于Core而言，meme 币发射平台将为主要围绕比特币质押和DeFi构建的生态系统增加一个面向零售的应用程序。它是否能吸引持续的活动将取决于创作者的采用情况以及11月25日上线后的交易量。meme 币通常具有高风险和高波动性，用户在交易前应先对任何代币进行研究。",
+        "对于Core而言，meme 币发行平台将为主要围绕比特币质押和DeFi构建的生态系统增加一个面向零售投资者的应用。它是否能吸引持续的活动将取决于创作者的采用情况以及11月25日上线后的交易量。meme 币通常具有高风险和高波动性，用户在交易前应先对任何代币进行研究。",
         "Cryptonews.net：Memeko提议在Core DAO区块链上部署Meme Launchpad",
         "Gate Learn：什么是Archerswap，Core Chain上的去中心化交易所"
-      ]
-    },
-    {
-      "title": "Memeko提议在Core DAO区块链上部署Meme Launchpad，并采用10万枚CORE的bonding curve（bonding curve）",
-      "titleEn": "Memeko Proposes Meme Launchpad Deployment on Core DAO Blockchain With 100K CORE Bonding Curve",
-      "url": "https://cryptonews.net/news/altcoins/33765125/",
-      "source": "Cryptonews.net",
-      "date": "2026-11-17",
-      "body": [
-        "根据目前正在接受社区审核的提案，meme 发行平台Memeko（@memekodotfun）可能会在其迷因创建机制部署到Core（@Coredao_Org）区块链上。如果获得批准，该网络将拥有一个专门用于新meme 币的发布平台。",
-        "去中心化交易所 @archerswapcore正在进行一项投票，让$CORE持有者就该协议是否应部署在链上进行投票。投票结果尚未公布。",
-        "根据拟议的活动，该启动平台将以10万美元的$COREbonding curve起步。bonding curve是启动平台常用的一种定价机制，其中代币的价格会根据已购买的数量而变动。该提案表示，曲线将在稍后日期上调，以增加流动性和交易量，但未给出具体时间表。",
-        "该计划还包括一个费用分摊部分。如提案所述，由Launchpad产生的交易费用的50%将以原生$CORE的形式返还给用户。",
-        "Core是一个与EVM兼容的Layer 1网络。根据该项目的网站，它支持自托管比特币质押，这让持有者可以通过在比特币区块链上锁定比特币来赚取奖励，同时保留托管权。同一页面还指出，CORE是该网络的原生实用型和治理代币，其供应量固定为21亿枚代币。",
-        "EVM兼容性对于Launchpad来说至关重要，因为它使开发者能够重复使用以太坊风格的智能合约和工具。Bitunix的一篇解释文章指出，Core于2023年1月推出了其主网，并使用了一种将比特币矿工、比特币质押者和CORE持有者联系起来的Satoshi Plus共识机制。",
-        "该提案仍处于早期阶段。最终的bonding曲线规模、上线日期以及费用分配在实践中的运作方式等细节将取决于投票结果和相关团队的进一步公告。读者应将这些条款视为提议而非已确认。"
-      ]
-    },
-    {
-      "title": "随着b14g在生态系统中占据主导地位，Core DAO的总锁定价值降至约200万美元",
-      "titleEn": "Core DAO Total Value Locked Falls to About $2 Million as b14g Dominates Ecosystem",
-      "url": "https://cryptonews.net/news/defi/33748582/",
-      "source": "Cryptonews.net",
-      "date": "2026-11-13",
-      "body": [
-        "Core DAO的DeFi总锁定价值（TVL）已缩减至几百万美元，几乎所有剩余的价值都集中在一个协议@b14g_network中。比特币双质押层占$CORE上DeFi活动的大部分，这使得@CoreDao_Org生态系统高度暴露于一个项目的问题之下。",
-        "一个协议持有Core剩余TVL的大部分",
-        "根据cryptonews.net的报道，截至11月1日，DefiLlama数据显示，Core的DeFi总TVL约为328万美元。其中，b14g占281万美元，是链上锁定价值的主要部分。DefiLlama的链页面将b14g列为Core协议之首，其次是Core Earn，这是一款流动性质押产品，其TVL约为10.75万美元。",
-        "这一数字远低于此前各期的水平。Core DAO生态系统的Reflexivity Research概览显示，在其快照时，总TVL为3.5361亿美元，仅借贷协议Colend就持有1.5886亿美元。DefiLlama的链页面目前显示，跨链TVL约为251万美元，DEX日交易量仅为5676美元。",
-        "网络活动指标也显示出类似的情况。同一DefiLlama页面记录了24小时内支付的链上费用为1,586美元，表明即使在继续处理交易的情况下，经济活动也很少。",
-        "在10月31日发生的一起事件后，这种集中度变得显而易见。Cryptonews.net报道称，约有9700万枚通过b14g质押的CORE代币在未经授权的情况下被提现。b14g暂停了受影响的合约，并表示通过该协议质押的$BTC代币未受影响。",
-        "Core DAO表示，网络本身未受到损害。在一份X声明中，它表示共识、验证者和质押合约运行正常，直接向验证者质押或通过其他协议质押的CORE未受到影响。Core还表示，它正在与b14g和交易所合作伙伴合作，以追踪和冻结资金。",
-        "Hokanews报道称，提币请求中指定的CORE代币数量为零，据报道，质押代码将此解释为提币每笔订单中持有全部代币的请求。该媒体估算被盗代币的价值约为147万美元，并表示CORE代币在事件发生后下跌12%，创历史新低。",
-        "代币的追回工作仍未完成。Cryptonews.net表示，追回的代币尚未分发给用户，且在撰写本报告时，尚未启动索赔流程。交易所合作伙伴冻结了约900万枚CORE代币，The Defiant估计，约有1990万枚CORE代币既未被纳入分叉追回范围，也未被纳入已报告的冻结范围，同时强调这只是一项临时性对账，而非已确认的损失。"
       ]
     }
   ]
