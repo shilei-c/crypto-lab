@@ -1,6 +1,40 @@
 {
-  "updatedAt": 1797279025,
+  "updatedAt": 1797365475,
   "items": [
+    {
+      "title": "Health In Tech 完成 HitChain 的Core 区块链开发",
+      "titleEn": "Health In Tech Completes Core Blockchain Development for HitChain",
+      "url": "https://www.tokenpost.com/news/technology/75401",
+      "source": "www.tokenpost.com",
+      "date": "2026-12-15",
+      "body": [
+        "Health In Tech已完成HitChain的Core 区块链基础设施。HitChain是一个旨在验证医疗索赔、检测重复索赔和支持支付结算的平台，同时限制敏感健康信息和专有定价数据的披露。",
+        "这家在纳斯达克上市的保险科技公司与区块链技术公司Fiwork合作开发了HitChain。该平台采用了一种注重隐私的架构，与Midnight Network和零知识证明兼容。",
+        "HitChain专为雇主、保险公司、医疗保健提供商和第三方管理机构设计。其架构使这些参与者能够在不泄露患者敏感健康信息或专有定价数据的情况下验证索赔。",
+        "该平台现正进入预生产测试阶段。Health In Tech计划在商业部署前引入第三方管理员并招募试点客户。",
+        "公司预计HitChain将通过交易服务费、分销费和成本节约分成来产生收入。",
+        "Simon Yoon为TokenPost撰写有关区块链技术的报道。如需提供更正或建议，请发送电子邮件至info@tokenpost.com。"
+      ]
+    },
+    {
+      "title": "Health In Tech为HitChain完成了Core 区块链基础设施",
+      "titleEn": "Health In Tech Completes Core Blockchain Infrastructure for HitChain",
+      "url": "https://www.cointrust.com/market-news/health-in-tech-completes-core-blockchain-infrastructure-for-hitchain",
+      "source": "CoinTrust",
+      "date": "2026-12-15",
+      "body": [
+        "首页 » Health In Tech 完成 HitChain 的Core 区块链基础设施",
+        "Health In Tech Inc.已完成HitChain的Core 区块链基础设施。HitChain是一个医疗保健索赔验证和支付平台，旨在提高交易效率、降低管理成本并加快整个医疗保健行业的支付速度。",
+        "该公司表示，HitChain已进入上线预演环境，标志着向潜在商业部署迈出了重要的技术里程碑。该平台正在与Fiwork合作开发，Fiwork是一家专注于机构和受监管金融应用的区块链工程和网络安全公司。",
+        "HitChain旨在使雇主、保险公司、医疗保健提供商和第三方管理人能够验证医疗索赔并执行财务结算，而无需披露受保护的健康信息或商业敏感定价数据。",
+        "该开发项目旨在解决医疗理赔处理中长期存在的低效问题，特别是与核验交易、识别重复理赔以及在多个机构之间进行款项对账相关的行政负担。",
+        "零知识技术支持医疗保健数据的隐私保护",
+        "HitChain正在使用增强隐私的区块链架构进行开发，该架构与Midnight Network兼容。Midnight Network是专注于数据保护的区块链协议，由Cardano背后的研究和工程组织Input Output Global (IOG)开发。",
+        "该架构将零知识加密技术与企业级安全性相结合，使授权参与者能够在不访问敏感底层数据的情况下验证信息。",
+        "这种方法旨在解决医疗保健管理方面的一大难题。雇主、保险公司、医疗服务提供商和第三方管理机构经常需要交换信息，以核实索赔并处理付款。然而，共享这些信息可能会泄露患者的机密病历和专有商业安排。",
+        "HitChain旨在建立一个通用、防篡改的记录系统，使参与组织能够在验证交易的同时保持适当的数据机密性。"
+      ]
+    },
     {
       "title": "Health In Tech, Inc.与Fiwork合作，为HitChain完成了Core 区块链基础设施的搭建",
       "titleEn": "Health In Tech, Inc. Completes Core Blockchain Infrastructure for HitChain in Collaboration with Fiwork",
@@ -12,13 +46,13 @@
       ]
     },
     {
-      "title": "Health In Tech 完成 HitChain 的Core 区块链基础设施，推动隐私保护型医疗索赔和支付解决方案平台走向商业化",
+      "title": "Health In Tech 完成 HitChain 的Core 区块链基础设施，推动隐私保护型医疗理赔和支付解决方案平台走向商业化",
       "titleEn": "Health In Tech Completes HitChain's Core Blockchain Infrastructure, Advancing Privacy-Preserving Healthcare Claims and Payment Solutions Platform Toward Commerc",
       "url": "https://finance.yahoo.com/healthcare/articles/health-tech-completes-hitchains-core-123000812.html",
       "source": "Yahoo Finance",
       "date": "2026-12-14",
       "body": [
-        "Health In Tech 完成 HitChain 的Core 区块链基础设施，推动隐私保护型医疗理赔和支付解决方案平台走向商业化 Yahoo Finance"
+        "Health In Tech 完成 HitChain 的Core 区块链基础设施，推动隐私保护型医疗索赔和支付解决方案平台走向商业化 Yahoo Finance"
       ]
     },
     {
@@ -28,47 +62,12 @@
       "source": "Cryptonews.net",
       "date": "2026-11-30",
       "body": [
-        "Core DAO的原生代币CORE在过去24小时内下跌了约6%，在过去7天内下跌了20%以上，延续了长期的下跌走势。CoinGecko数据显示，其市值约为1220万美元。",
+        "Core DAO的原生代币CORE在过去24小时内下跌了约6%，在过去7天内下跌了20%以上，延续了长期的下跌走势。CoinGecko的数据显示，其市值约为1220万美元。",
         "该代币在30天内下跌了约43%，在过去一年内下跌了约94%。与2023年2月的6.14美元高点相比，跌幅约为99.9%。",
-        "此举似乎并非市场普遍现象。CORE 的表现落后于比特币和更广泛的智能合约板块，且在下跌日期的交易量有所增加，这表明抛售仍在持续。从技术面来看，价格位于关键移动平均线下方，且尚无明显的催化因素出现。",
-        "据CoinGecko数据显示，在21亿枚的最大供应量中，约有16亿枚CORE在流通。这使完全摊薄估值约为1650万美元，仅略高于当前的市值。",
-        "由于大部分供应量已经流通，压力来自现有持有者的抛售，而不是来自大规模的新解锁。99.9% 的回撤也使得近期价格历史几乎无法提供支撑，因此图表几乎没有参考点。",
-        "该网络近期有新消息。Core DAO的生态系统迎来了Memekomeme 币的启动平台在Core主网上线，其在上线后的第一个小时内交易量就超过了1万美元。这一活动并未扭转该代币的下跌趋势。此外，Chainlink CCIP于11月30日停止了对11条区块链的支持，其中就包括Core。目前的一个悬而未决的问题是，链上使用是否能够抵消抛售压力。"
-      ]
-    },
-    {
-      "title": "随着链上TVL的萎缩，ArcherSwap几乎占据了所有Core DAO DEX的交易量",
-      "titleEn": "ArcherSwap Accounts for Nearly All Core DAO DEX Volume as Chain TVL Shrinks",
-      "url": "https://cryptonews.net/news/defi/33796174/",
-      "source": "Cryptonews.net",
-      "date": "2026-11-23",
-      "body": [
-        "据DeFiLlama的数据，ArcherSwap几乎占了Core（@Coredao_Org）上所有去中心化交易所（DEX）的交易量，这使得与比特币关联的这条链的交易市场规模很小且高度集中。",
-        "该协议的7天交易量约为3.7万美元，24小时交易量约为4000美元。Core上的每周DEX交易量较最近的快照增加了约16.5%，达到近3.8万美元，这使得ArcherSwap（@Archerswapcore）成为该网络上链上掉期的主要场所。",
-        "其他跟踪器也指向了同一方向。在CoinGecko的核心DEX排名中，ArcherSwap在快照时占24小时交易量的95.1%。DeFiLlama的核心DEX页面也将ArcherSwap列为按交易量计算的最大协议，领先于IcecreamSwap和Sushi。",
-        "规模较小。在源数据中，Core的DeFi总TVL约为37.3万美元，仅为该链前几年所发布数据的零头。2024年，Cointelegraph报道称，Core的TVL为3.144亿美元，已成为最大的比特币侧链。",
-        "据cryptonews.net报道，近几周来，Core的DeFi影响力大幅缩小。截至11月1日的DeFiLlama数据显示，DeFi总TVL约为328万美元，其中b14g占281万美元。同一份报告指出，DEX的日交易量仅为5676美元。据cryptonews.net援引TokenPost的报道，b14g协议于10月31日发生一起事件，其中约有9700万美元的$CORE质押代币被未经授权地提现。Core DAO表示，网络本身并未受到损害。",
-        "DeFiLlama的链上页面显示，截至11月13日，Core的DeFi TVL为198万美元，24小时DEX交易量为7,343美元。快照和数据提供商之间的数据存在差异，Core的TVL一直波动不定。",
-        "ArcherSwap背后的团队还在11月中下旬推出了一个带有内部DEX聚合器的新平台，并正在与Memeko（@memekodotfun）启动平台合作，以备在Core上即将推出的meme 币。该活动能否将交易量从目前的低基数提升还有待观察。",
-        "DeFiLlama：CORE DEX交易量排名DeFiLlama：Core DeFi TVL、费用和收入Cryptonews.net：Core DAO总锁定价值降至约200万美元"
-      ]
-    },
-    {
-      "title": "Memeko 确定于 11 月 25 日在 Core DAO 上推出 Meme Launchpad 主网",
-      "titleEn": "Memeko Sets November 25 Mainnet Launch of Meme Launchpad on Core DAO",
-      "url": "https://cryptonews.net/news/altcoins/33783463/",
-      "source": "Cryptonews.net",
-      "date": "2026-11-20",
-      "body": [
-        "Memeko（@Memekodotfun）已确定在Core（@Coredao_Org）上正式上线主网的日期，为与比特币相关的$CORE网络带来一个专门的meme 币发射台。上线时间定于2026年11月25日星期三中午12:00（UTC时间）。",
-        "Memeko被描述为一种meme 币发行引擎。创作者可以设置bonding曲线、管理初始流动性、自动化代币销毁，并通过反射机制奖励持有者。",
-        "bonding curve是启动平台常用的一种定价机制，其中代币的价格会根据已购买的数量而变动。自动销毁和返利旨在分别减少供应量和与持有者分享奖励。",
-        "该平台将与去中心化交易所ArcherSwap（@archerswapcore）合作推出。ArcherSwap将为新代币的二级市场交易提供流动性，为在Memeko上创建的代币提供上线后的交易场所。",
-        "主网上线日期遵循先前的社区流程。行业报道称，",
-        "Core是一个Layer 1网络，根据Reflexivity Research的说法，它是首个与比特币兼容的以太坊虚拟机（EVM）区块链，采用名为Satoshi Plus的共识机制。该设计将比特币挖矿与委托权益证明相结合。根据Gate的解释，ArcherSwap是该网络上已建立的去中心化交易所之一，也是一个建立在Core链上的去中心化交易所。",
-        "对于Core而言，meme 币发行平台将为主要围绕比特币质押和DeFi构建的生态系统增加一个面向零售投资者的应用。它是否能吸引持续的活动将取决于创作者的采用情况以及11月25日上线后的交易量。meme 币通常具有高风险和高波动性，用户在交易前应先对任何代币进行研究。",
-        "Cryptonews.net：Memeko提议在Core DAO区块链上部署Meme Launchpad",
-        "Gate Learn：什么是Archerswap，Core Chain上的去中心化交易所"
+        "此举似乎并非市场普遍现象。CORE 的表现落后于比特币和更广泛的智能合约板块，且在行情下跌的日子里交易量有所增加，这表明抛售仍在持续。从技术面来看，价格位于关键移动平均线下方，且看不到明显的催化因素。",
+        "CoinGecko列出了约16亿枚流通中的CORE代币，而其最大供应量为21亿枚。这使完全摊薄估值约为1650万美元，仅略高于当前的市值。",
+        "由于大部分供应量已经流通，压力来自现有持有者的抛售，而不是大量新代币的解锁。99.9%的回撤也使得近期价格走势几乎无法提供支撑，因此K线图几乎没有参考点。",
+        "该网络近期有新消息。Core DAO的生态系统迎来了Memekomeme 币的启动平台在Core主网上线，其在上线后的第一个小时内的交易量就超过了1万美元。这一活动并未扭转该代币的下跌趋势。另外，Chainlink CCIP于11月30日停止了对11条区块链的支持，其中就包括Core。目前的一个悬而未决的问题是，链上使用是否能够抵消抛售压力。"
       ]
     }
   ]
