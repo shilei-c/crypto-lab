@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1797365475,
+  "updatedAt": 1797449448,
   "items": [
     {
       "title": "Health In Tech 完成 HitChain 的Core 区块链开发",
@@ -11,13 +11,13 @@
         "Health In Tech已完成HitChain的Core 区块链基础设施。HitChain是一个旨在验证医疗索赔、检测重复索赔和支持支付结算的平台，同时限制敏感健康信息和专有定价数据的披露。",
         "这家在纳斯达克上市的保险科技公司与区块链技术公司Fiwork合作开发了HitChain。该平台采用了一种注重隐私的架构，与Midnight Network和零知识证明兼容。",
         "HitChain专为雇主、保险公司、医疗保健提供商和第三方管理机构设计。其架构使这些参与者能够在不泄露患者敏感健康信息或专有定价数据的情况下验证索赔。",
-        "该平台现正进入预生产测试阶段。Health In Tech计划在商业部署前引入第三方管理员并招募试点客户。",
+        "该平台现正进入预生产测试阶段。Health In Tech计划在商业部署前引入第三方管理员并吸引试点客户。",
         "公司预计HitChain将通过交易服务费、分销费和成本节约分成来产生收入。",
-        "Simon Yoon为TokenPost撰写有关区块链技术的报道。如需提供更正或建议，请发送电子邮件至info@tokenpost.com。"
+        "Simon Yoon为TokenPost撰写区块链技术方面的报道。如需提供更正或建议，请发送电子邮件至info@tokenpost.com。"
       ]
     },
     {
-      "title": "Health In Tech为HitChain完成了Core 区块链基础设施",
+      "title": "Health In Tech 完成 HitChain 的Core 区块链基础设施",
       "titleEn": "Health In Tech Completes Core Blockchain Infrastructure for HitChain",
       "url": "https://www.cointrust.com/market-news/health-in-tech-completes-core-blockchain-infrastructure-for-hitchain",
       "source": "CoinTrust",
@@ -25,14 +25,14 @@
       "body": [
         "首页 » Health In Tech 完成 HitChain 的Core 区块链基础设施",
         "Health In Tech Inc.已完成HitChain的Core 区块链基础设施。HitChain是一个医疗保健索赔验证和支付平台，旨在提高交易效率、降低管理成本并加快整个医疗保健行业的支付速度。",
-        "该公司表示，HitChain已进入上线预演环境，标志着向潜在商业部署迈出了重要的技术里程碑。该平台正在与Fiwork合作开发，Fiwork是一家专注于机构和受监管金融应用的区块链工程和网络安全公司。",
+        "该公司表示，HitChain已进入上线预演环境，标志着向潜在商业部署迈出了重要的技术里程碑。该平台正在与Fiwork合作开发，后者是一家区块链工程和网络安全公司，专注于机构和受监管的金融应用。",
         "HitChain旨在使雇主、保险公司、医疗保健提供商和第三方管理人能够验证医疗索赔并执行财务结算，而无需披露受保护的健康信息或商业敏感定价数据。",
-        "该开发项目旨在解决医疗理赔处理中长期存在的低效问题，特别是与核验交易、识别重复理赔以及在多个机构之间进行款项对账相关的行政负担。",
-        "零知识技术支持医疗保健数据的隐私保护",
-        "HitChain正在使用增强隐私的区块链架构进行开发，该架构与Midnight Network兼容。Midnight Network是专注于数据保护的区块链协议，由Cardano背后的研究和工程组织Input Output Global (IOG)开发。",
-        "该架构将零知识加密技术与企业级安全性相结合，使授权参与者能够在不访问敏感底层数据的情况下验证信息。",
+        "该开发解决了医疗保健理赔处理中长期存在的低效问题，特别是与核验交易、识别重复理赔以及在多个机构之间对账相关的行政负担。",
+        "零知识技术为医疗保健数据的隐私保驾护航",
+        "HitChain正在使用增强隐私的区块链架构进行开发，该架构与Midnight Network兼容。Midnight Network是由Cardano背后的研究和工程组织Input Output Global (IOG)开发的专注于数据保护的区块链协议。",
+        "该架构将零知识加密技术与企业级安全相结合，使授权参与者能够在不访问敏感底层数据的情况下验证信息。",
         "这种方法旨在解决医疗保健管理方面的一大难题。雇主、保险公司、医疗服务提供商和第三方管理机构经常需要交换信息，以核实索赔并处理付款。然而，共享这些信息可能会泄露患者的机密病历和专有商业安排。",
-        "HitChain旨在建立一个通用、防篡改的记录系统，使参与组织能够在验证交易的同时保持适当的数据机密性。"
+        "HitChain旨在建立一个通用、防篡改的记录系统，使参与组织能够在验证交易的同时保持适当的数据保密性。"
       ]
     },
     {
@@ -46,28 +46,28 @@
       ]
     },
     {
-      "title": "Health In Tech 完成 HitChain 的Core 区块链基础设施，推动隐私保护型医疗理赔和支付解决方案平台走向商业化",
+      "title": "Health In Tech 完成 HitChain 的Core 区块链基础设施，推动隐私保护型医疗索赔和支付解决方案平台走向商业化",
       "titleEn": "Health In Tech Completes HitChain's Core Blockchain Infrastructure, Advancing Privacy-Preserving Healthcare Claims and Payment Solutions Platform Toward Commerc",
       "url": "https://finance.yahoo.com/healthcare/articles/health-tech-completes-hitchains-core-123000812.html",
       "source": "Yahoo Finance",
       "date": "2026-12-14",
       "body": [
-        "Health In Tech 完成 HitChain 的Core 区块链基础设施，推动隐私保护型医疗索赔和支付解决方案平台走向商业化 Yahoo Finance"
+        "Health In Tech完成HitChain的Core 区块链基础设施，推动隐私保护型医疗保健理赔和支付解决方案平台走向商业化 Yahoo财经"
       ]
     },
     {
-      "title": "Core DAO的CORE代币一周内下跌20%，一年内下跌94%",
-      "titleEn": "Core DAO's CORE Token Falls 20% in a Week and 94% Over a Year",
-      "url": "https://cryptonews.net/news/altcoins/33827138/",
+      "title": "随着DeFi TVL保持在34.2万美元左右，Core DAO链每周DEX交易量上涨66%",
+      "titleEn": "Core DAO Chain Weekly DEX Volume Rises 66% as DEFI TVL Stays Near $342,000",
+      "url": "https://cryptonews.net/news/defi/33832555/",
       "source": "Cryptonews.net",
-      "date": "2026-11-30",
+      "date": "2026-12-01",
       "body": [
-        "Core DAO的原生代币CORE在过去24小时内下跌了约6%，在过去7天内下跌了20%以上，延续了长期的下跌走势。CoinGecko的数据显示，其市值约为1220万美元。",
-        "该代币在30天内下跌了约43%，在过去一年内下跌了约94%。与2023年2月的6.14美元高点相比，跌幅约为99.9%。",
-        "此举似乎并非市场普遍现象。CORE 的表现落后于比特币和更广泛的智能合约板块，且在行情下跌的日子里交易量有所增加，这表明抛售仍在持续。从技术面来看，价格位于关键移动平均线下方，且看不到明显的催化因素。",
-        "CoinGecko列出了约16亿枚流通中的CORE代币，而其最大供应量为21亿枚。这使完全摊薄估值约为1650万美元，仅略高于当前的市值。",
-        "由于大部分供应量已经流通，压力来自现有持有者的抛售，而不是大量新代币的解锁。99.9%的回撤也使得近期价格走势几乎无法提供支撑，因此K线图几乎没有参考点。",
-        "该网络近期有新消息。Core DAO的生态系统迎来了Memekomeme 币的启动平台在Core主网上线，其在上线后的第一个小时内的交易量就超过了1万美元。这一活动并未扭转该代币的下跌趋势。另外，Chainlink CCIP于11月30日停止了对11条区块链的支持，其中就包括Core。目前的一个悬而未决的问题是，链上使用是否能够抵消抛售压力。"
+        "根据DefiLlama的数据，尽管该网络上DeFi的总锁定价值（TVL）仍约为34.2万美元，但Core DAO链上的每周去中心化交易所（DEX）交易量已增长约66%。",
+        "该链每天仍处理约4.4万笔交易，拥有约1900个活跃地址。根据DefiLlama的数据，该网络上的稳定币总额约为70.8万美元。TVL最高的协议是B14G、Molten和Colend。",
+        "Core曾拥有数亿美元的TVL，预计2024年和2025年的峰值将超过5亿美元。此后，活动大幅下降，目前集中在少数几个协议中。DEX的增长由ArcherSwap主导。",
+        "该网络的代币价格也已下跌：CORE在一年内下跌了94%，并且当Chainlink CCIP于11月30日停止对Core和其他十个网络的支持时，该链失去了跨链连接。",
+        "从如此低的基数上涨66%，按美元计算仅相当于小幅变化。TVL接近34.2万美元，而峰值超过5亿美元，该链仅保留了其先前流动性的极小一部分。这些数字表明使用情况正在趋于稳定，而非正在恢复。",
+        "新的活动可能会有所帮助。Memeko的meme币发射平台于11月下旬在Core主网上线，这可能会增加交易量。一个悬而未决的问题是，交易量的增加是否会转化为更深的流动性和更广泛的活跃协议，而这正是持续复苏所需要的。"
       ]
     }
   ]
