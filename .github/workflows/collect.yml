@@ -57,3 +57,29 @@ jobs:
             sleep 5
           done
           exit 1
+
+      # 兜底：K 线一旦滞后就主动把任务置红（数据已经提交，部署照常），
+      # 避免再次出现「任务每天成功、栏目却停在半个月前」这种静默故障
+      - name: Freshness gate（K 线滞后即告警）
+        run: |
+          node -e '
+          const fs = require("fs");
+          const syms = ["CORE", "MERL", "STX", "BABY", "MMT"];
+          const bad = [];
+          for (const s of syms) {
+            try {
+              const j = JSON.parse(fs.readFileSync("data/k/" + s + ".json", "utf8"));
+              const last = j.rows[j.rows.length - 1][0];
+              const h = (Date.now() - last) / 3600000;
+              console.log(s.padEnd(5) + " 最新一根 " + new Date(last).toISOString() + "  落后 " + h.toFixed(1) + " 小时  共 " + j.rows.length + " 根");
+              if (h > 8) bad.push(s + " " + h.toFixed(1) + "h");
+            } catch (e) {
+              bad.push(s + " 读取失败");
+            }
+          }
+          if (bad.length) {
+            console.log("::error::K 线滞后，栏目会停在旧日期：" + bad.join("，"));
+            process.exit(1);
+          }
+          console.log("五币 K 线均为最新");
+          '

@@ -231,3 +231,8 @@ button{font-family:inherit}
   .fng-value{font-size:32px}
   .fng-chart-box,.fng-svg{height:64px}
 }
+
+/* 数据新鲜度徽标：K 线一旦滞后就变红，避免栏目悄悄停在旧日期 */
+.fresh-tag{font-size:11px;color:var(--sub);border:1px solid rgba(0,0,0,.09);border-radius:999px;padding:3px 10px;white-space:nowrap;line-height:1.6}
+.fresh-tag.stale{color:#c0392b;border-color:rgba(192,57,43,.38);background:rgba(192,57,43,.06);font-weight:650}
+@media (max-width:640px){.fresh-tag{font-size:10px;padding:2px 8px}}

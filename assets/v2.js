@@ -379,6 +379,27 @@
     $('#sourceBadge').title = (src && src.label) || '';
   }
 
+  /* ---------- 新鲜度 ---------- */
+  function markFreshness() {
+    var tag = $('#klineTag');
+    if (!tag || !S.candles) return;
+    var newest = 0;
+    Object.keys(S.candles).forEach(function (k) {
+      var arr = S.candles[k];
+      if (!arr || !arr.length) return;
+      var last = arr[arr.length - 1][0];
+      if (last > newest) newest = last;
+    });
+    if (!newest) { tag.textContent = 'K 线缺失'; tag.classList.add('stale'); return; }
+    var lagH = (Date.now() - newest) / 3600000;
+    var d = new Date(newest);
+    var p = function (n) { return String(n).padStart(2, '0'); };
+    tag.textContent = 'K 线至 ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) +
+      ' · ' + (lagH < 1 ? '最新' : Math.round(lagH) + ' 小时前');
+    tag.classList.toggle('stale', lagH > 12);
+    tag.title = '下方回测、成交明细、综合榜、走势、规则库都用这份 4 小时 K 线；超过 12 小时会变红提示';
+  }
+
   function renderAll() {
     renderTicker();
     renderWinTabs();
@@ -411,12 +432,15 @@
       setBadge(S.source, S.at);
       var t = new Date(S.at);
       $('#dataStamp').textContent = t.toLocaleString('zh-CN', { hour12: false });
+      markFreshness();
       bar.hidden = true;
       $('#refreshBtn').classList.remove('spin');
       renderAll();
     }).catch(function (e) {
       $('#statusText').textContent = '加载失败：' + (e && e.message ? e.message : e) + '（点右上角刷新重试）';
       $('#refreshBtn').classList.remove('spin');
+      var tag = $('#klineTag');
+      if (tag) { tag.textContent = 'K 线加载失败 · 点右上角刷新'; tag.classList.add('stale'); }
     });
   }
 
