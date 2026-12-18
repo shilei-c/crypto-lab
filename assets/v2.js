@@ -387,7 +387,8 @@
     Object.keys(S.candles).forEach(function (k) {
       var arr = S.candles[k];
       if (!arr || !arr.length) return;
-      var last = arr[arr.length - 1][0];
+      var b = arr[arr.length - 1];
+      var last = b && (b.t || b[0]) ? (b.t || b[0]) : 0;
       if (last > newest) newest = last;
     });
     if (!newest) { tag.textContent = 'K 线缺失'; tag.classList.add('stale'); return; }
