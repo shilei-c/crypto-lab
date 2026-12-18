@@ -115,17 +115,49 @@ async function buildCandles(s) {
   const short = rows.length < TARGET * 0.98;
 
   if (FULL || stale || short) {
-    // 全量 / 补齐：从最新往前翻页
-    let cursor = Date.now();
+    // 第一步：先用「最近 300 根」把本地数据末端到当前时间的缺口填平。
+    // 老逻辑直接从 now 往前翻页，但只要本地已有 TARGET 根，while 条件不成立，
+    // 于是一次「临时断档」会把行情永久卡在断档那天（2026-12-03 就是这么卡住的）。
+    try {
+      const recent = await recentRows(s.inst, 300);
+      if (recent.length) rows = mergeRows(rows, recent);
+    } catch (e) {
+      console.error(`  ${s.sym} 最近窗口抓取失败：${e.message}`);
+    }
+
+    // 第二步：长度还不够 12 个月时，再从最早一根继续向前翻页
+    let cursor = rows.length ? Math.min(...rows.map(r => r[0])) : Date.now();
     let guard = 0;
     while (rows.length < TARGET && guard < 120) {
       const batch = await olderRows(s.inst, cursor - 1);
       if (!batch.length) break;
+      const before = rows.length;
       rows = mergeRows(rows, batch);
       const oldest = Math.min(...batch.map(r => r[0]));
-      if (oldest >= cursor) break;
+      if (oldest >= cursor || rows.length === before) break;
       cursor = oldest;
       guard++;
+      await sleep(120);
+    }
+
+    // 第三步：中间仍有缺口（断档超过 300 根）时，用 before 向前补齐
+    let fill = 0;
+    while (fill < 60) {
+      const last = rows[rows.length - 1][0];
+      if (Date.now() - last < 2 * STEP) break;
+      let batch;
+      try {
+        const j = await okxJson(`/api/v5/market/history-candles?instId=${s.inst}&bar=4H&limit=100&before=${last + 1}`);
+        batch = parseRows(j.data);
+      } catch (e) {
+        console.error(`  ${s.sym} 缺口补抓失败：${e.message}`);
+        break;
+      }
+      if (!batch.length) break;
+      const before = rows.length;
+      rows = mergeRows(rows, batch);
+      if (rows.length === before) break;
+      fill++;
       await sleep(120);
     }
   } else {
@@ -133,6 +165,8 @@ async function buildCandles(s) {
   }
 
   rows.sort((a, b) => a[0] - b[0]);
+  const gapH = (Date.now() - rows[rows.length - 1][0]) / 3600000;
+  if (gapH > 24) console.error(`  ${s.sym} 警告：最新一根仍落后 ${gapH.toFixed(1)} 小时`);
   await writeJson(file, { sym: s.sym, inst: s.inst, updated: Date.now(), rows });
   return rows.length;
 }
