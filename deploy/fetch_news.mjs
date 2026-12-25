@@ -159,13 +159,15 @@ async function officialX() {
       .replace(/\s+https:\/\/\S+$/g, '')
       .trim();
     if (!text || text.length < 12) return;
+    const ts = Date.parse(t.created_at || '') || 0;
+    const head = text.split(/\n/)[0].replace(/\s+/g, ' ').trim();
     out.push({
-      title: text.split(/\n/)[0].slice(0, 120),
+      title: head.length > 68 ? head.slice(0, 68) + '…' : head,
       url: id ? ('https://x.com/' + X_HANDLE + '/status/' + id) : ('https://x.com/' + X_HANDLE),
       source: X_SOURCE,
       author: '@' + X_HANDLE,
-      ts: Date.parse(t.created_at || '') || 0,
-      date: String(t.created_at || '').slice(0, 10),
+      ts: ts,
+      date: ts ? new Date(ts).toISOString().slice(0, 10) : '',
       paras: [text],
       official: true
     });
