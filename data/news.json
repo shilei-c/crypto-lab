@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1798180717,
+  "updatedAt": 1798181151,
   "sources": {
     "官方X": 19,
     "官方博客": 12,
@@ -8,65 +8,65 @@
   },
   "items": [
     {
-      "title": "Core 已实现完全去中心化。每个 Core 验证者均由社区运营，区块的生成完全",
-      "titleEn": "Core has achieved full decentralization. Every Core validator is run by the community, and block production is entirely",
+      "title": "Core已实现完全去中心化。每个Core验证者都在运行……",
+      "titleEn": "Core has achieved full decentralization. Every Core validator is run…",
       "url": "https://x.com/Coredao_Org/status/2129026970847461388",
       "source": "Core DAO 官方 X",
       "author": "@Coredao_Org",
       "topic": "",
-      "date": "Sat Dec 05",
+      "date": "2026-12-05",
       "publishedAt": "2026-12-05T01:35:59.000Z",
       "body": [
-        "Core已实现完全去中心化。每个Core验证者都由社区运营，区块的生成完全由独立方掌控。自加密货币诞生之初以来，像这样的去中心化情况极为罕见。Core现在完全由其社区端到端运营。继续前进。"
+        "Core已实现完全去中心化。每个Core验证者都由社区运营，区块的生成完全由独立方掌控。自加密货币诞生之初以来，像这样的去中心化实属罕见。Core现在完全由其社区端到端运营。"
       ]
     },
     {
-      "title": "我们已获悉影响到Core和Babylon上的再质押和收益协议b14g的漏洞利用事件，并且我们正在与",
-      "titleEn": "We’re aware of the exploit affecting b14g, a restaking and yield protocol on Core and Babylon, and we’re working closely",
+      "title": "我们已获悉影响b14g的漏洞利用事件，b14g是一个再质押和收益……",
+      "titleEn": "We’re aware of the exploit affecting b14g, a restaking and yield pro…",
       "url": "https://x.com/Coredao_Org/status/2116582149101121618",
       "source": "Core DAO 官方 X",
       "author": "@Coredao_Org",
       "topic": "",
-      "date": "Sat Oct 31",
+      "date": "2026-10-31",
       "publishedAt": "2026-10-31T17:24:43.000Z",
       "body": [
-        "我们已获悉影响到b14g的漏洞，b14g是Core和Babylon上的再质押和收益协议，我们正在与他们的团队密切合作。Core网络是安全的。Core的共识、验证者和质押合约在整个过程中运行正常，CORE直接质押给"
+        "我们已获悉影响b14g的漏洞，b14g是Core和Babylon上的再质押和收益协议，我们正在与他们的团队密切合作。Core网络是安全的。Core的共识、验证者和质押合约在整个过程中运行正常，CORE直接质押给"
       ]
     },
     {
-      "title": "Core即将进入下一阶段的去中心化。自DAO开始将其区块生产角色移交给独立节点以来，",
-      "titleEn": "Core is entering its next phase of decentralization. Since the DAO began handing over its block-production role to indep",
+      "title": "Core即将进入下一阶段的去中心化。自DAO……",
+      "titleEn": "Core is entering its next phase of decentralization. Since the DAO b…",
       "url": "https://x.com/Coredao_Org/status/2115137028765741120",
       "source": "Core DAO 官方 X",
       "author": "@Coredao_Org",
       "topic": "",
-      "date": "Tue Oct 27",
+      "date": "2026-10-27",
       "publishedAt": "2026-10-27T17:42:19.000Z",
       "body": [
-        "Core 正在进入下一阶段的去中心化。自 DAO 开始将区块生产角色移交给独立验证者以来，网络在整个过渡期间一直保持零宕机运行。去中心化自 Core 的第一个区块起就一直是其指导原则。"
+        "Core即将进入下一阶段的去中心化。自DAO开始将区块生产角色移交给独立验证者以来，网络在整个过渡期间一直保持零宕机运行。自第一个区块以来，去中心化一直是Core的指导原则。"
       ]
     },
     {
-      "title": "Core 正在朝着去中心化迈出新的一步。自 2023 年以来，由 DAO 运营的验证者一直帮助保持区块的流动。",
-      "titleEn": "Core is taking another step towards decentralization. Since 2023, DAO-operated validators have helped keep blocks flowin",
+      "title": "Core正在朝着去中心化迈出新的一步。自2023年以来，DA……",
+      "titleEn": "Core is taking another step towards decentralization. Since 2023, DA…",
       "url": "https://x.com/Coredao_Org/status/2105427961314972065",
       "source": "Core DAO 官方 X",
       "author": "@Coredao_Org",
       "topic": "",
-      "date": "Wed Sep 30",
+      "date": "2026-09-30",
       "publishedAt": "2026-09-30T22:41:57.000Z",
       "body": [
-        "Core 正在朝着去中心化方向迈出新的一步。自 2023 年以来，由 DAO 运营的验证者帮助保持了区块的流动，因为独立运营商加入并加强了网络。这些验证者共同支持了多年不间断的区块生成。在"
+        "Core 正在朝着去中心化迈出新的一步。自 2023 年以来，由 DAO 运营的验证者帮助保持了区块的流动，独立运营商的加入和参与加强了网络。这些验证者共同支持了多年不间断的区块生成。"
       ]
     },
     {
-      "title": "质押 CORE，保护 Core，以 CORE 获得收益。CORE 持有者委托给验证者。他们的质押将选举出验证者，验证者将",
-      "titleEn": "Stake CORE, secure Core, get paid in CORE. CORE holders delegate to validators. Their stake elects the validators that p",
+      "title": "质押CORE，锁定Core，以CORE获得收益。CORE持有者委托给……",
+      "titleEn": "Stake CORE, secure Core, get paid in CORE. CORE holders delegate to …",
       "url": "https://x.com/Coredao_Org/status/2105000334229995940",
       "source": "Core DAO 官方 X",
       "author": "@Coredao_Org",
       "topic": "",
-      "date": "Tue Sep 29",
+      "date": "2026-09-29",
       "publishedAt": "2026-09-29T18:22:43.000Z",
       "body": [
         "质押CORE，保护Core，以CORE获得收益。CORE持有者委托给验证者。他们的质押选择产生区块的验证者。每个区块都会支付新铸造的CORE。奖励每日发放。委托可以随时转移。"
