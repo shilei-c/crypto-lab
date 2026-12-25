@@ -6,31 +6,52 @@ permissions:
 jobs:
   p:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - name: probe
         run: |
           node -e '
           const UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
           const urls=[
-            "https://coredao.org/api/news/get-news?pageSize=3&page=1",
-            "https://syndication.twitter.com/srv/timeline-profile/screen-name/Coredao_Org",
-            "https://cdn.syndication.twimg.com/timeline/profile?screen_name=Coredao_Org&dnt=false",
-            "https://rsshub.app/twitter/user/Coredao_Org",
-            "https://nitter.net/Coredao_Org/rss",
-            "https://api.fxtwitter.com/Coredao_Org",
-            "https://xcancel.com/Coredao_Org/rss"
+            "https://twiiit.com/Coredao_Org/rss",
+            "https://nitter.poast.org/Coredao_Org/rss",
+            "https://nitter.privacydev.net/Coredao_Org/rss",
+            "https://nitter.tiekoetter.com/Coredao_Org/rss",
+            "https://lightbrd.com/Coredao_Org/rss",
+            "https://nitter.space/Coredao_Org/rss",
+            "https://rsshub.rssforever.com/twitter/user/Coredao_Org",
+            "https://hub.slarker.me/twitter/user/Coredao_Org",
+            "https://rsshub.pseudoyu.com/twitter/user/Coredao_Org",
+            "https://rss.shab.fun/twitter/user/Coredao_Org",
+            "https://api.fxtwitter.com/2/profile/Coredao_Org",
+            "https://api.fxtwitter.com/Coredao_Org"
           ];
+          const sleep=ms=>new Promise(r=>setTimeout(r,ms));
           (async()=>{
             for (const u of urls){
-              const t=Date.now();
+              let done=false;
+              for (let k=0;k<2 && !done;k++){
+                const t=Date.now();
+                try{
+                  const r=await fetch(u,{headers:{"user-agent":UA,"accept":"*/*"},redirect:"follow",signal:AbortSignal.timeout(25000)});
+                  const b=await r.text();
+                  console.log("---- "+u+"  [try"+(k+1)+"]");
+                  console.log("status",r.status,"bytes",b.length,"ms",Date.now()-t, "items", (b.match(/<item[\s>]/g)||[]).length, "hasCoredao", /Coredao_Org|coredao/i.test(b));
+                  console.log(b.slice(0,300).replace(/\s+/g," "));
+                  done=true;
+                }catch(e){ console.log("---- "+u+"  [try"+(k+1)+"]"); console.log("ERR", e.name, e.message); }
+                if(!done) await sleep(8000);
+              }
+            }
+            // syndication 单独多试几次
+            for (let i=0;i<4;i++){
               try{
-                const r=await fetch(u,{headers:{"user-agent":UA,"accept":"*/*"},redirect:"follow",signal:AbortSignal.timeout(25000)});
+                const r=await fetch("https://syndication.twitter.com/srv/timeline-profile/screen-name/Coredao_Org",{headers:{"user-agent":UA,"accept":"text/html"},signal:AbortSignal.timeout(25000)});
                 const b=await r.text();
-                console.log("---- "+u);
-                console.log("status",r.status,"bytes",b.length,"ms",Date.now()-t);
-                console.log(b.slice(0,400).replace(/\s+/g," "));
-              }catch(e){ console.log("---- "+u); console.log("ERR", e.name, e.message); }
+                console.log("---- syndication try"+(i+1), r.status, b.length, /__NEXT_DATA__/.test(b));
+                if(r.ok && b.length>3000){ console.log(b.slice(0,300).replace(/\s+/g," ")); break; }
+              }catch(e){ console.log("---- syndication try"+(i+1),"ERR",e.message); }
+              await sleep(15000);
             }
           })();
           '
