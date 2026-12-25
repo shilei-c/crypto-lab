@@ -16,7 +16,9 @@
   function md(d) {
     if (!d) return '';
     var p = String(d).split('-');
-    return p.length === 3 ? (+p[1]) + '月' + (+p[2]) + '日' : d;
+    if (p.length !== 3) return d;
+    var y = +p[0], now = new Date().getFullYear();
+    return (y !== now ? y + '年' : '') + (+p[1]) + '月' + (+p[2]) + '日';
   }
 
   function openNews(idx) {
@@ -33,10 +35,11 @@
     body.innerHTML =
       '<div class="news-detail">' +
         '<h3 class="news-detail-title">' + esc(it.title) + '</h3>' +
-        '<div class="news-detail-meta">' + esc(it.source || '网络') +
+        '<div class="news-detail-meta">' + esc(it.author || it.source || '网络') +
+          (it.source && it.author && it.source !== it.author ? ' · ' + esc(it.source) : '') +
           (it.date ? ' · ' + md(it.date) : '') + ' · 中文译文</div>' +
         '<div class="news-detail-body">' + (paras || '<p class="news-p dim">本篇暂无正文。</p>') + '</div>' +
-        (it.url ? '<div class="news-src"><a href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">查看原文（英文）</a></div>' : '') +
+        (it.url ? '<div class="news-src"><a href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">查看原文 · ' + esc(it.url.replace(/^https?:\/\//, '').slice(0, 42)) + '</a></div>' : '') +
       '</div>';
     if (mask) mask.classList.add('on');
     sheet.classList.add('on');
@@ -59,14 +62,23 @@
       items.forEach(function (it, i) {
         html += '<li class="news-item" data-news="' + i + '">' +
           '<div class="news-title">' + esc(it.title) + '</div>' +
-          '<div class="news-meta">' + esc(it.source || '') + (it.date ? ' · ' + md(it.date) : '') +
+          '<div class="news-meta">' + esc(it.author || it.source || '') + (it.date ? ' · ' + md(it.date) : '') +
             ' · <span class="news-open">展开全文</span></div></li>';
       });
       html += '</ul>';
+      var sm = (d && d.sources) || null;
+      if (sm) {
+        var parts = [];
+        if (sm['官方X'] != null) parts.push('官方 X ' + sm['官方X'] + ' 条');
+        if (sm['官方博客'] != null) parts.push('官方博客 ' + sm['官方博客'] + ' 条');
+        if (sm['媒体补充']) parts.push('媒体补充 ' + sm['媒体补充'] + ' 条');
+        if (parts.length) html += '<div class="foot-note" style="border-top:0;margin-top:2px">本条列表来源：' + parts.join(' · ') +
+          (/blocked/.test(sm['X通道'] || '') ? '（X 通道被平台限流，未取到原帖）' : '') + '</div>';
+      }
       card.innerHTML = html;
       if (sub && d.updatedAt) {
         var t = new Date(d.updatedAt * 1000);
-        sub.textContent = '每天 03:00 自动更新 · 最多 5 条，旧的自动清除 · 全文中文、点开就地阅读 · 上次刷新 ' +
+        sub.textContent = '官方博客 + 官方 X · 每天 03:00 更新 · 最多 5 条，旧的自动清除 · 全文中文、点开就地阅读 · 上次刷新 ' +
           (t.getMonth() + 1) + '/' + t.getDate() + ' ' + pad(t.getHours()) + ':' + pad(t.getMinutes());
       }
     })

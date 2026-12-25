@@ -1,10 +1,18 @@
-/* 抓取 CORE（Core / CoreDAO）最新新闻：标题 + 正文，全部翻成中文，输出 data/news.json
-   - 源：Core 官方博客 sitemap 增量 + 4 家加密媒体 RSS + Google News 检索
-   - 正文：抓原文页面提取段落；抓不到则退回 RSS 摘要
+/* 抓取 CORE 最新动态：标题 + 正文 + 发布时间 + 作者 + 原文链接，全部翻成中文，输出 data/news.json
+   - 主源 1：Core DAO 官方博客 https://coredao.org/api/news/get-news（自带标题/日期/分类/正文 markdown）
+   - 主源 2：Core DAO 官方 X（@Coredao_Org）原帖
+       · 配了 X_BEARER_TOKEN 就走官方 API（最稳，推荐）
+       · 没配则试免授权的 syndication 时间线，被 429/403 拦时静默跳过，不影响其它源
+   - 兜底：官方源凑不满时，用检索/媒体补足，保证卡片不空
+   - 正文：官方博客用接口里的 markdown；其它源抓原文页面提取段落
    - 翻译：translate.googleapis.com 公开端点（无需密钥）
    - 只保留最新 5 条，旧闻不进文件（历史自动清除）
    用法：node deploy/fetch_news.mjs [data/news.json]
 */
+const X_HANDLE = 'Coredao_Org';
+const X_SOURCE = 'Core DAO 官方 X';
+const BLOG_SOURCE = 'Core DAO 官方博客';
+const BLOG_AUTHOR = 'Core DAO 官方博客';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -90,34 +98,114 @@ function parseRss(xml, fallbackSource) {
   return items;
 }
 
-/* 官方博客：sitemap 里新增的 /blog/ 链接才去抓详情，避免每天 199 次请求 */
-async function officialBlog(seenPath) {
-  const xml = await get('https://coredao.org/sitemap.xml');
-  if (!xml) return { items: [], seen: null };
-  const slugs = [...new Set((xml.match(/https:\/\/coredao\.org\/blog\/[a-z0-9-]+/gi) || []))]
-    .filter(u => !/\/blog\/?$/.test(u));
-  let seen = [];
-  try { seen = JSON.parse(fs.readFileSync(seenPath, 'utf8')); } catch { seen = []; }
-  const fresh = slugs.filter(s => !seen.includes(s));
+/* 官方博客：coredao.org 自家接口，一次给齐标题/日期/分类/正文（markdown），不用逐页抓 */
+async function officialBlog() {
+  const raw = await get('https://coredao.org/api/news/get-news?pageSize=12&page=1', 25000);
+  if (!raw) return [];
+  let j = null;
+  try { j = JSON.parse(raw); } catch { return []; }
+  const rows = (j && j.data) || [];
   const items = [];
-  for (const u of fresh.slice(0, 6)) {
-    const html = await get(u);
-    if (!html) continue;
-    const m = html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);
-    if (!m) continue;
-    try {
-      const a = JSON.parse(m[1]).props?.pageProps?.data?.attributes || {};
-      if (!a.title) continue;
-      const raw = String(a.Content || a.content || a.body || '');
-      items.push({
-        title: decode(String(a.title)), url: u, source: 'Core 官方博客',
-        desc: decode(String(a.subtitle || a.excerpt || '')),
-        html: raw, ts: Date.parse(a.date || '') || 0
-      });
-    } catch { /* ignore */ }
+  for (const it of rows) {
+    const a = (it && it.attributes) || {};
+    if (!a.title || !a.name) continue;
+    const paras = mdToParas(a.body || '');
+    if (!paras.length) continue;
+    items.push({
+      title: decode(String(a.title)),
+      url: 'https://coredao.org/blog/' + String(a.name),
+      source: BLOG_SOURCE,
+      author: BLOG_AUTHOR,
+      topic: a.topic || '',
+      ts: Date.parse(a.date || '') || 0,
+      date: String(a.date || '').slice(0, 10),
+      paras: paras,
+      official: true
+    });
   }
-  const newSeen = [...new Set([...seen, ...slugs])];
-  return { items: seen.length ? items : [], seen: newSeen };
+  return items;
+}
+
+/* markdown → 纯文本段落（保住顺序，去掉语法/图片/表格/太短的行） */
+function mdToParas(md) {
+  const text = String(md || '')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/^#{1,6}\s*/gm, '')
+    .replace(/^\s*\|.*\|\s*$/gm, ' ')
+    .replace(/^\s*[-*+]\s+/gm, '')
+    .replace(/[*_`>]+/g, '')
+    .replace(/\\([.\-()#*_[\]{}>~])/g, '$1');
+  const out = [];
+  let len = 0;
+  for (const line of text.split(/\n+/)) {
+    const t = decode(line);
+    if (t.length < 40 || NOISE.test(t)) continue;
+    out.push(t);
+    len += t.length;
+    if (len > BODY_CHARS * 2) break;
+  }
+  return out;
+}
+
+/* 官方 X 原帖：优先官方 API，其次免授权时间线，都被拦就返回空 */
+async function officialX() {
+  const out = [];
+  const push = (t) => {
+    const id = String(t.id || '');
+    let text = decode(String(t.text || ''))
+      .replace(/https:\/\/t\.co\/\S+/g, '')
+      .replace(/\s+https:\/\/\S+$/g, '')
+      .trim();
+    if (!text || text.length < 12) return;
+    out.push({
+      title: text.split(/\n/)[0].slice(0, 120),
+      url: id ? ('https://x.com/' + X_HANDLE + '/status/' + id) : ('https://x.com/' + X_HANDLE),
+      source: X_SOURCE,
+      author: '@' + X_HANDLE,
+      ts: Date.parse(t.created_at || '') || 0,
+      date: String(t.created_at || '').slice(0, 10),
+      paras: [text],
+      official: true
+    });
+  };
+
+  const token = process.env.X_BEARER_TOKEN;
+  if (token) {
+    try {
+      const hr = await fetch('https://api.x.com/2/users/by/username/' + X_HANDLE, {
+        headers: { authorization: 'Bearer ' + token, 'user-agent': UA }, signal: AbortSignal.timeout(20000)
+      });
+      const hj = hr.ok ? await hr.json() : null;
+      const uid = hj && hj.data && hj.data.id;
+      if (uid) {
+        const tr = await fetch('https://api.x.com/2/users/' + uid + '/tweets?max_results=10&tweet.fields=created_at,text&exclude=retweets,replies', {
+          headers: { authorization: 'Bearer ' + token, 'user-agent': UA }, signal: AbortSignal.timeout(20000)
+        });
+        const tj = tr.ok ? await tr.json() : null;
+        for (const t of ((tj && tj.data) || [])) push(t);
+        if (out.length) return { items: out, how: 'api' };
+      }
+    } catch (e) { console.log('X API 失败：' + e.message); }
+  }
+
+  const html = await get('https://syndication.twitter.com/srv/timeline-profile/screen-name/' + X_HANDLE, 25000);
+  if (html && html.includes('__NEXT_DATA__')) {
+    try {
+      const m = html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);
+      const j = JSON.parse(m[1]);
+      const entries = (j && j.props && j.props.pageProps && j.props.pageProps.timeline && j.props.pageProps.timeline.entries) || [];
+      for (const e of entries) {
+        const tw = e && e.content && e.content.tweet;
+        if (!tw) continue;
+        push({ id: tw.id_str, text: tw.full_text || tw.text, created_at: tw.created_at });
+      }
+    } catch (e) { console.log('X 时间线解析失败：' + e.message); }
+  } else {
+    console.log('X 免授权通道不可用（多为 429 限流），本次跳过');
+  }
+  return { items: out, how: out.length ? 'syndication' : 'blocked' };
 }
 
 /* Google News 包装链接 → 真实原文地址（garturlreq / batchexecute） */
@@ -378,49 +466,66 @@ async function main() {
   const now = Date.now();
   const seenPath = path.join(path.dirname(OUT), 'news_seen.json');
   const pool = [];
+  const stat = { x: 0, xHow: '', blog: 0, media: 0 };
 
-  const blog = await officialBlog(seenPath);
-  pool.push(...blog.items);
+  // 1) 官方 X 原帖（配了 token 才稳；没配可能被限流）
+  const xr = await officialX();
+  stat.x = xr.items.length;
+  stat.xHow = xr.how;
+  pool.push(...xr.items);
 
-  for (const [url, name] of CRYPTO_FEEDS) {
-    const xml = await get(url);
-    if (!xml) continue;
-    pool.push(...parseRss(xml, name).filter(it => {
-      const blob = it.title + ' ' + it.desc;
-      if (BAD.test(blob)) return false;
-      return GOOD.test(blob);
-    }).slice(0, 4));
+  // 2) 官方博客
+  const blog = await officialBlog();
+  stat.blog = blog.length;
+  pool.push(...blog);
+
+  // 3) 官方源凑不满 5 条时，用检索/媒体补足，保证卡片不空
+  if (pool.length < KEEP) {
+    const media = [];
+    for (const [url, name] of CRYPTO_FEEDS) {
+      if (overTime()) break;
+      const xml = await get(url);
+      if (!xml) continue;
+      media.push(...parseRss(xml, name).filter(it => {
+        const blob = it.title + ' ' + it.desc;
+        if (BAD.test(blob)) return false;
+        return GOOD.test(blob);
+      }).slice(0, 3));
+    }
+    for (const url of GOOGLE_QUERIES.slice(0, 5)) {
+      if (overTime()) break;
+      const xml = await get(url, 25000);
+      if (!xml) continue;
+      media.push(...parseRss(xml, 'Google News').filter(it => {
+        const blob = it.title + ' ' + it.desc;
+        if (BAD.test(blob) || NOT_NEWS.test(it.title)) return false;
+        if (it.title.replace(/\s+/g, ' ').length < 18) return false;
+        return STRICT.test(it.title) || STRICT.test(it.desc);
+      }).slice(0, 4));
+    }
+    const seenUrl = new Set(pool.map(o => o.url));
+    for (const it of media) {
+      if (!seenUrl.has(it.url)) { pool.push(it); seenUrl.add(it.url); }
+    }
+    stat.media = pool.length - xr.items.length - blog.length;
   }
 
-  for (const url of GOOGLE_QUERIES) {
-    const xml = await get(url, 25000);
-    if (!xml) continue;
-    pool.push(...parseRss(xml, 'Google News').filter(it => {
-      const blob = it.title + ' ' + it.desc;
-      if (BAD.test(blob) || NOT_NEWS.test(it.title)) return false;
-      if (it.title.replace(/\s+/g, ' ').length < 18) return false;
-      return STRICT.test(it.title) || STRICT.test(it.desc);
-    }).slice(0, 8));
-  }
-
-  // 去重
+  // 去重（同一标题只留时间最新的）
   const map = new Map();
   for (const it of pool) {
-    const k = norm(it.title);
+    const k = norm(it.title) || it.url;
     if (!k) continue;
     const prev = map.get(k);
     if (!prev || (it.ts || 0) > (prev.ts || 0)) map.set(k, it);
   }
 
-  // 过滤 + 时间倒序 + 时间窗（旧闻滚掉）
-  const day = 86400000;
+  // 按时间倒序；官方源时间相同时优先
   const all = [...map.values()]
-    .filter(it => /coredao\.org/i.test(it.url) || ((STRICT.test(it.title) || STRICT.test(it.desc)) && !NOT_NEWS.test(it.title) && !BAD.test(it.title)))
-    .filter(it => !it.ts || now - it.ts <= MAX_DAYS * day)
-    .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    .filter(it => it.paras && it.paras.length)
+    .filter(it => !it.ts || now - it.ts <= MAX_DAYS * 86400000)
+    .sort((a, b) => (b.ts || 0) - (a.ts || 0) || (b.official ? 1 : 0) - (a.official ? 1 : 0));
 
-  const fresh = all.filter(it => !it.ts || now - it.ts <= TTL_DAYS * day);
-  const candidates = (fresh.length >= KEEP ? fresh : [...fresh, ...all.filter(it => !fresh.includes(it))]).slice(0, 12);
+  const candidates = all.slice(0, 12);
 
   const list = [];
   for (const it of candidates) {
@@ -428,7 +533,7 @@ async function main() {
     const titleZh = await translate(cleanTitle(it.title, it.source));
     if (!titleZh) { console.log('SKIP 标题翻译失败:', it.title.slice(0, 60)); continue; }
 
-    const paras = await articleParagraphs(it);
+    const paras = it.paras && it.paras.length ? it.paras : await articleParagraphs(it);
     if (!paras.length) { console.log('SKIP 无正文:', it.title.slice(0, 60)); continue; }
 
     const bodyZh = [];
@@ -447,10 +552,13 @@ async function main() {
       titleEn: cleanTitle(it.title, it.source),
       url: it.url,
       source: it.source || '网络',
-      date: it.ts ? new Date(it.ts).toISOString().slice(0, 10) : '',
+      author: it.author || '',
+      topic: it.topic || '',
+      date: it.date || (it.ts ? new Date(it.ts).toISOString().slice(0, 10) : ''),
+      publishedAt: it.ts ? new Date(it.ts).toISOString() : '',
       body: bodyZh
     });
-    console.log('OK', list.length, bodyZh.length + '段', titleZh.slice(0, 40));
+    console.log('OK', list.length, (it.source || '') + (it.author ? '/' + it.author : ''), bodyZh.length + '段', titleZh.slice(0, 40));
     await sleep(300);
   }
 
@@ -461,12 +569,16 @@ async function main() {
     console.log('NO_ITEMS');
     return;
   }
-  const out = { updatedAt: Math.floor(Date.now() / 1000), items: list };
+  const out = {
+    updatedAt: Math.floor(Date.now() / 1000),
+    sources: { 官方X: stat.x, 官方博客: stat.blog, 媒体补充: stat.media, X通道: stat.xHow || '-' },
+    items: list
+  };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(out, null, 2) + '\n');
-  if (blog.seen) fs.writeFileSync(seenPath, JSON.stringify(blog.seen) + '\n');
   console.log('WROTE', list.length, '条 →', OUT);
-  list.forEach((x, i) => console.log(` ${i + 1}. [${x.date}] ${x.source} | ${x.title}`));
+  console.log('SOURCE MIX', JSON.stringify(out.sources));
+  list.forEach((x, i) => console.log(` ${i + 1}. [${x.date}] ${x.source}${x.author ? ' / ' + x.author : ''} | ${x.title}`));
 }
 
 main();
