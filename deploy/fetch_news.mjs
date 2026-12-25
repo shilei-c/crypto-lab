@@ -520,8 +520,9 @@ async function main() {
   }
 
   // 按时间倒序；官方源时间相同时优先
+  console.log('POOL', JSON.stringify(stat), '合并后', map.size, '条');
   const all = [...map.values()]
-    .filter(it => it.paras && it.paras.length)
+    .filter(it => (it.paras && it.paras.length) || it.html || it.desc || it.url)
     .filter(it => !it.ts || now - it.ts <= MAX_DAYS * 86400000)
     .sort((a, b) => (b.ts || 0) - (a.ts || 0) || (b.official ? 1 : 0) - (a.official ? 1 : 0));
 
