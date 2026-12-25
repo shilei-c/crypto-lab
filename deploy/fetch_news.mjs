@@ -545,7 +545,10 @@ async function main() {
   // 官方博客至少占 1 条：博客更新慢，纯按时间排会被 X 全挤掉，这里把最新一篇博客插到第 5 位
   if (!candidates.slice(0, KEEP).some(it => it.source === BLOG_SOURCE)) {
     const b = all.find(it => it.source === BLOG_SOURCE);
-    if (b) candidates = [...candidates.slice(0, KEEP - 1), b, ...candidates.slice(KEEP - 1)];
+    // 只在博客半年内有过更新时才保底，避免把一年前的旧文硬塞进「最新 5 条」
+    if (b && b.ts && now - b.ts < 180 * 86400000) {
+      candidates = [...candidates.slice(0, KEEP - 1), b, ...candidates.slice(KEEP - 1)];
+    }
   }
 
   const list = [];
