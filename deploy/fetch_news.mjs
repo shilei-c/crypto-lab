@@ -192,7 +192,14 @@ async function officialX() {
     } catch (e) { console.log('X API 失败：' + e.message); }
   }
 
-  const html = await get('https://syndication.twitter.com/srv/timeline-profile/screen-name/' + X_HANDLE, 25000);
+  let html = null;
+  for (let i = 0; i < 3 && !html; i++) {
+    html = await get('https://syndication.twitter.com/srv/timeline-profile/screen-name/' + X_HANDLE, 25000);
+    if (!html || !html.includes('__NEXT_DATA__')) {
+      html = null;
+      if (i < 2) { console.log('X 通道第 ' + (i + 1) + ' 次未拿到，10 秒后重试'); await sleep(10000); }
+    }
+  }
   if (html && html.includes('__NEXT_DATA__')) {
     try {
       const m = html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);
@@ -417,7 +424,8 @@ async function translate(text) {
   if (zh / t.length > 0.3) return postFix(t); // 已经是中文
   const out = [];
   for (const c of chunks(t)) {
-    const r = await engineOne(c);
+    let r = await engineOne(c);
+    if (!r) { await sleep(1500); r = await engineOne(c); }   // 引擎偶发 429，退避再试一次
     if (!r) return null;
     out.push(r);
     await sleep(250);
