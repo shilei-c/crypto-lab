@@ -1,77 +1,75 @@
 {
-  "updatedAt": 1798141020,
+  "updatedAt": 1798180717,
+  "sources": {
+    "官方X": 19,
+    "官方博客": 12,
+    "媒体补充": 0,
+    "X通道": "syndication"
+  },
   "items": [
     {
-      "title": "Aave 激活以太坊核心的自动借款上限调整",
-      "titleEn": "Aave Activates Automatic Borrow Cap Adjustments on Ethereum Core",
-      "url": "https://www.tokenpost.com/news/technology/81509",
-      "source": "TOKENPOST",
-      "date": "2026-12-23",
+      "title": "Core 已实现完全去中心化。每个 Core 验证者均由社区运营，区块的生成完全",
+      "titleEn": "Core has achieved full decentralization. Every Core validator is run by the community, and block production is entirely",
+      "url": "https://x.com/Coredao_Org/status/2129026970847461388",
+      "source": "Core DAO 官方 X",
+      "author": "@Coredao_Org",
+      "topic": "",
+      "date": "Sat Dec 05",
+      "publishedAt": "2026-12-05T01:35:59.000Z",
       "body": [
-        "Aave 已在其以太坊核心市场上启动了自动借贷上限调整，改变了用户可以借贷的某些资产的数量，因为第一次调整减少了三种代币的限制。",
-        "最初的削减影响了美元代币 (USDC)、Tether (USDT) 和包装以太坊 (WETH)。借入上限限制了可在市场上借入的资产数量。",
-        "当借款人用完上限下的可用房间时，他们可能必须等待该房间重新填满才能借更多。",
-        "Simon Yoon 为 TokenPost 报道了区块链技术。请将更正或提示发送至 info@tokenpost.com。"
+        "Core已实现完全去中心化。每个Core验证者都由社区运营，区块的生成完全由独立方掌控。自加密货币诞生之初以来，像这样的去中心化情况极为罕见。Core现在完全由其社区端到端运营。继续前进。"
       ]
     },
     {
-      "title": "Health In Tech 完成 HitChain Core 区块链开发",
-      "titleEn": "Health In Tech Completes Core Blockchain Development for HitChain",
-      "url": "https://www.tokenpost.com/news/technology/75401",
-      "source": "www.tokenpost.com",
-      "date": "2026-12-15",
+      "title": "我们已获悉影响到Core和Babylon上的再质押和收益协议b14g的漏洞利用事件，并且我们正在与",
+      "titleEn": "We’re aware of the exploit affecting b14g, a restaking and yield protocol on Core and Babylon, and we’re working closely",
+      "url": "https://x.com/Coredao_Org/status/2116582149101121618",
+      "source": "Core DAO 官方 X",
+      "author": "@Coredao_Org",
+      "topic": "",
+      "date": "Sat Oct 31",
+      "publishedAt": "2026-10-31T17:24:43.000Z",
       "body": [
-        "Health In Tech 已为 HitChain 完成Core 区块链基础设施。HitChain 是一个旨在验证医疗索赔、检测重复索赔和支持支付结算的平台，同时限制敏感健康信息和专有定价数据的披露。",
-        "这家纳斯达克上市的保险科技公司与区块链技术公司 Fiwork 合作开发了 HitChain。该平台采用与 Midnight Network 和零知识证明兼容的注重隐私的架构。",
-        "HitChain 专为雇主、保险公司、医疗保健提供商和第三方管理员而设计。其架构允许这些参与者验证索赔，而无需暴露敏感的患者健康信息或专有定价数据。",
-        "该平台现已进入预生产测试阶段。Health In Tech 计划在商业部署之前聘请第三方管理员并引入试点客户。",
-        "该公司预计 HitChain 将通过交易服务费、分销费和一部分成本节约来产生收入。",
-        "Simon Yoon 为 TokenPost 报道了区块链技术。请将更正或提示发送至 info@tokenpost.com。"
+        "我们已获悉影响到b14g的漏洞，b14g是Core和Babylon上的再质押和收益协议，我们正在与他们的团队密切合作。Core网络是安全的。Core的共识、验证者和质押合约在整个过程中运行正常，CORE直接质押给"
       ]
     },
     {
-      "title": "Health In Tech 完成了 HitChain 的Core 区块链基础设施，推动保护隐私的医疗保健索赔和支付解决方案平台走向商业化",
-      "titleEn": "Health In Tech Completes HitChain's Core Blockchain Infrastructure, Advancing Privacy-Preserving Healthcare Claims and Payment Solutions Platform Toward Commerc",
-      "url": "https://www.manilatimes.net/2026/12/14/tmt-newswire/pr-newswire/health-in-tech-completes-hitchains-core-blockchain-infrastructure-advancing-privacy-preserving-healthcare-claims-and-payment-solutions-platform-toward-commercialization/2489605",
-      "source": "The Manila Times",
-      "date": "2026-12-14",
+      "title": "Core即将进入下一阶段的去中心化。自DAO开始将其区块生产角色移交给独立节点以来，",
+      "titleEn": "Core is entering its next phase of decentralization. Since the DAO began handing over its block-production role to indep",
+      "url": "https://x.com/Coredao_Org/status/2115137028765741120",
+      "source": "Core DAO 官方 X",
+      "author": "@Coredao_Org",
+      "topic": "",
+      "date": "Tue Oct 27",
+      "publishedAt": "2026-10-27T17:42:19.000Z",
       "body": [
-        "与 Fiwork 合作构建，使用与 Midnight Network 兼容的隐私保护区块链架构，该区块链由受监管的英国数字银行 Monument Bank 使用，并由 Cardano 背后的工程公司 Input Output 创建，其机构生态系统由 Circle 和 Fidelity 利用",
-        "佛罗里达州斯图尔特，2026 年 12 月 14 日 /美通社/ -- Health In Tech, Inc.（纳斯达克股票代码：HIT）（“Health In Tech”或“公司”）是一家致力于实现自筹医疗保健生态系统现代化的保险科技平台公司，今天宣布完成其医疗保健索赔验证和支付平台 HitChain 的Core 区块链基础设施。目前正在与区块链工程和网络防御公司 Fiwork 合作开发，HitChain 已正式进入现场演示环境，标志着潜在商业部署的决定性技术里程碑。",
-        "通过将零知识数据保护与企业级安全性相结合，HitChain 允许雇主、保险公司、提供商和 TPA 验证索赔准确性并执行财务结算，而无需暴露受保护的健康信息（“PHI”）或专有定价数据。",
-        "解决 3000 亿美元以上的行政市场机遇。市场估计报告称，美国医疗保健索赔管理每年在管理费用、处理延迟、定价差异和支付纠纷方面消耗超过 3000 亿美元。HitChain 通过将基于规则的索赔验证与共享的防篡改记录系统相结合，大规模解决了这种低效率问题：",
-        "与企业区块链合作伙伴 Fiwork 进行示范执行。Health In Tech 与 Fiwork 合作，Fiwork 是一家专业区块链工程公司和 Midnight Network 的集成合作伙伴，其业绩记录涵盖受监管的金融和机构生态系统。Fiwork 的经验包括在 Midnight Network 中的工作，该网络被受监管的英国数字银行 Monument Bank 用于代币化零售存款，也被 Keyring 所利用，其零知识合规基础设施与野村证券的 Laser Digital 一起支持机构固定收益市场。Fiwork 还为以下行业提供了区块链和金融科技计划： Grupo Ficohsa 是中美洲最大的银行和保险集团之一，Afluta 是一家受世界银行集团国际金融公司 (IFC) 支持的受监管拉丁美洲金融科技贷款机构，其全栈贷款基础设施直接支持了 HitChain 在严格监管环境中的潜在部署。",
-        "Fiwork 创始人兼首席执行官 Carlos Rene Cerrato 表示：“每一项医疗保健索赔都是人们等待的财务承诺。HitChain 的设计目的是帮助使这些承诺在企业规模上更容易验证、更私密、更高效，我们很自豪 Health In Tech 选择我们的团队来构建它。”"
+        "Core 正在进入下一阶段的去中心化。自 DAO 开始将区块生产角色移交给独立验证者以来，网络在整个过渡期间一直保持零宕机运行。去中心化自 Core 的第一个区块起就一直是其指导原则。"
       ]
     },
     {
-      "title": "DEFI TVL 保持在 342,000 美元附近，Core DAO 链每周 DEX 交易量增长 66%",
-      "titleEn": "Core DAO Chain Weekly DEX Volume Rises 66% as DEFI TVL Stays Near $342,000",
-      "url": "https://cryptonews.net/news/defi/33832555/",
-      "source": "Cryptonews.net",
-      "date": "2026-12-01",
+      "title": "Core 正在朝着去中心化迈出新的一步。自 2023 年以来，由 DAO 运营的验证者一直帮助保持区块的流动。",
+      "titleEn": "Core is taking another step towards decentralization. Since 2023, DAO-operated validators have helped keep blocks flowin",
+      "url": "https://x.com/Coredao_Org/status/2105427961314972065",
+      "source": "Core DAO 官方 X",
+      "author": "@Coredao_Org",
+      "topic": "",
+      "date": "Wed Sep 30",
+      "publishedAt": "2026-09-30T22:41:57.000Z",
       "body": [
-        "根据 DefiLlama 的数据，尽管网络上 DeFi 锁定的总价值 (TVL) 仍约为 342,000 美元，但 Core DAO 链上的每周去中心化交易所 (DEX) 交易量增长了约 66%。",
-        "该链每天仍处理约 44,000 笔交易，拥有约 1,900 个活跃地址。网络上的稳定币总计约 708,000 美元。根据 DefiLlama 的说法，TVL 最大的协议是 B14G、Molten 和 Colend。",
-        "Core 曾持有数亿美元的 TVL，预计 2024 年和 2025 年峰值将超过 5 亿美元。此后活动急剧下降，目前集中在少数协议中。DEX 的增长由 ArcherSwap 引领。",
-        "该网络代币的价格也下跌了：CORE 在一年内下跌了 94%，当 Chainlink CCIP 于 11 月 30 日结束对 Core 和其他 10 个网络的支持时，该链失去了跨链连接。",
-        "从这个小基数算起 66% 的上涨，以美元计算，相当于小幅变化。TVL 接近 342,000 美元，而峰值超过 5 亿美元，该链所持有的流动性只占之前的一小部分。这些数字表明使用量正在稳定而不是恢复。",
-        "更新的活动可能会有所帮助。Memeko 的 memecoin 启动板于 11 月底在 Core 主网上上线，它可以增加交易量。悬而未决的问题是交易量的增加是否会转化为更深的流动性和更广泛的活跃协议，而这正是持久复苏所需要的。"
+        "Core 正在朝着去中心化方向迈出新的一步。自 2023 年以来，由 DAO 运营的验证者帮助保持了区块的流动，因为独立运营商加入并加强了网络。这些验证者共同支持了多年不间断的区块生成。在"
       ]
     },
     {
-      "title": "Core DAO 的 CORE 代币一周内下跌 20%，一年内下跌 94%",
-      "titleEn": "Core DAO's CORE Token Falls 20% in a Week and 94% Over a Year",
-      "url": "https://cryptonews.net/news/altcoins/33827138/",
-      "source": "Cryptonews.net",
-      "date": "2026-11-30",
+      "title": "质押 CORE，保护 Core，以 CORE 获得收益。CORE 持有者委托给验证者。他们的质押将选举出验证者，验证者将",
+      "titleEn": "Stake CORE, secure Core, get paid in CORE. CORE holders delegate to validators. Their stake elects the validators that p",
+      "url": "https://x.com/Coredao_Org/status/2105000334229995940",
+      "source": "Core DAO 官方 X",
+      "author": "@Coredao_Org",
+      "topic": "",
+      "date": "Tue Sep 29",
+      "publishedAt": "2026-09-29T18:22:43.000Z",
       "body": [
-        "Core DAO 的原生代币 CORE 在过去 24 小时内下跌了约 6%，在过去 7 天里下跌了 20% 以上，延续了长期跌势。CoinGecko 数据显示其市值约为 1220 万美元。",
-        "该代币在 30 天内下跌了约 43%，在过去一年中下跌了约 94%。与 2023 年 2 月的峰值 6.14 美元相比，损失约为 99.9%。",
-        "这一举措看起来并不适用于整个市场。CORE 的表现落后于比特币和更广泛的智能合约领域，交易量在下跌的日子里有所增加，这表明抛售仍在继续。从技术上讲，价格低于关键移动平均线，并且没有明显的催化剂。",
-        "CoinGecko 列出了流通中的 CORE 约 16 亿个，最大供应量为 21 亿个。它认为完全摊薄后的估值约为 1650 万美元，仅略高于当前市值。",
-        "由于大部分供应已经流通，压力来自于现有持有者的抛售，而不是来自大量新解锁的资金。99.9% 的回撤也几乎没有留下近期的价格历史作为支撑，因此该图表提供的参考点很少。",
-        "该网络最近有消息。Core DAO 的生态系统看到 Memeko memecoin 启动板在 Core 主网上上线，第一个小时的交易量就突破了 10,000 美元。这一活动并没有扭转代币的下滑趋势。另外，Chainlink CCIP 于 11 月 30 日终止了对 11 个区块链的支持，其中包括 Core。悬而未决的问题是链上使用是否可以抵消抛售。"
+        "质押CORE，保护Core，以CORE获得收益。CORE持有者委托给验证者。他们的质押选择产生区块的验证者。每个区块都会支付新铸造的CORE。奖励每日发放。委托可以随时转移。"
       ]
     }
   ]
