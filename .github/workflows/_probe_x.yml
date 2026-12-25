@@ -6,40 +6,30 @@ permissions:
 jobs:
   p:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - name: probe
         run: |
           node -e '
           const UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
-          const j=(u,o={})=>fetch(u,Object.assign({headers:{"user-agent":UA,"accept":"*/*"}},o));
+          const urls=[
+            "https://r.jina.ai/https://x.com/Coredao_Org",
+            "https://r.jina.ai/https://syndication.twitter.com/srv/timeline-profile/screen-name/Coredao_Org",
+            "https://api.allorigins.win/raw?url=https%3A%2F%2Fsyndication.twitter.com%2Fsrv%2Ftimeline-profile%2Fscreen-name%2FCoredao_Org",
+            "https://corsproxy.io/?https://syndication.twitter.com/srv/timeline-profile/screen-name/Coredao_Org",
+            "https://t.me/s/CoreDAO",
+            "https://t.me/s/Coredao_Org"
+          ];
           (async()=>{
-            // 1) nitter 实例清单
-            let md="";
-            for (const u of ["https://raw.githubusercontent.com/wiki/zedeus/nitter/Instances.md",
-                             "https://raw.githubusercontent.com/zedeus/nitter/master/README.md"]){
-              try{ const r=await j(u); if(r.ok){ md=await r.text(); console.log("WIKI",u,md.length); break; } }catch(e){ console.log("WIKI ERR",u,e.message); }
-            }
-            const hosts=[...new Set((md.match(/https?:\/\/[a-z0-9.-]+\.[a-z]{2,}/gi)||[]).map(s=>s.replace(/https?:\/\//,"").replace(/\/.*$/,"")).filter(h=>!/(github|githubusercontent|matrix|twitter|x\.com|paypal|opencollective|liberapay|nitter\.net$)/i.test(h)))];
-            console.log("HOSTS", hosts.length, hosts.slice(0,40).join(","));
-            const ok=[];
-            for (const h of hosts.slice(0,40)){
-              const u="https://"+h+"/Coredao_Org/rss";
+            for (const u of urls){
+              const t=Date.now();
               try{
-                const r=await j(u,{signal:AbortSignal.timeout(9000)});
+                const r=await fetch(u,{headers:{"user-agent":UA,"accept":"*/*"},redirect:"follow",signal:AbortSignal.timeout(40000)});
                 const b=await r.text();
-                const items=(b.match(/<item[\s>]/g)||[]).length;
-                console.log("TRY", h, r.status, b.length, "items", items);
-                if(r.ok && items>0) ok.push(u);
-              }catch(e){ console.log("TRY", h, "ERR", e.name); }
-            }
-            console.log("GOOD_NITTER", JSON.stringify(ok));
-            // 2) 其他镜像
-            for (const u of ["https://twstalker.com/Coredao_Org","https://www.sotwe.com/Coredao_Org",
-                             "https://coredao.org/api/news/get-news?pageSize=2&page=1",
-                             "https://coredao.org/api/news/get-news-topics"]){
-              try{ const r=await j(u,{signal:AbortSignal.timeout(15000)}); const b=await r.text();
-                console.log("MIRROR", u, r.status, b.length, b.slice(0,160).replace(/\s+/g," ")); }catch(e){ console.log("MIRROR", u, "ERR", e.name); }
+                console.log("---- "+u);
+                console.log("status",r.status,"bytes",b.length,"ms",Date.now()-t,"hasCore",/Core DAO|Coredao/i.test(b),"hasDate",/(2026|2025)-1[0-2]/.test(b));
+                console.log(b.slice(0,600).replace(/\s+/g," "));
+              }catch(e){ console.log("---- "+u); console.log("ERR",e.name,e.message); }
             }
           })();
           '
