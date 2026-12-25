@@ -192,12 +192,17 @@ async function officialX() {
     } catch (e) { console.log('X API 失败：' + e.message); }
   }
 
+  const X_URLS = [
+    'https://syndication.twitter.com/srv/timeline-profile/screen-name/' + X_HANDLE,
+    'https://syndication.twitter.com/srv/timeline-profile/screen-name/' + X_HANDLE + '?showReplies=false&lang=en'
+  ];
   let html = null;
-  for (let i = 0; i < 3 && !html; i++) {
-    html = await get('https://syndication.twitter.com/srv/timeline-profile/screen-name/' + X_HANDLE, 25000);
-    if (!html || !html.includes('__NEXT_DATA__')) {
-      html = null;
-      if (i < 2) { console.log('X 通道第 ' + (i + 1) + ' 次未拿到，10 秒后重试'); await sleep(10000); }
+  for (let i = 0; i < 5 && !html; i++) {
+    const body = await get(X_URLS[i % X_URLS.length], 25000);
+    if (body && body.includes('__NEXT_DATA__')) html = body;
+    else {
+      console.log('X 通道第 ' + (i + 1) + ' 次未拿到，8 秒后换一个入口重试');
+      if (i < 4) await sleep(8000);
     }
   }
   if (html && html.includes('__NEXT_DATA__')) {
