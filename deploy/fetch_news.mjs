@@ -536,7 +536,12 @@ async function main() {
     .filter(it => !it.ts || now - it.ts <= MAX_DAYS * 86400000)
     .sort((a, b) => (b.ts || 0) - (a.ts || 0) || (b.official ? 1 : 0) - (a.official ? 1 : 0));
 
-  const candidates = all.slice(0, 12);
+  let candidates = all.slice(0, 12);
+  // 官方博客至少占 1 条：博客更新慢，纯按时间排会被 X 全挤掉，这里把最新一篇博客插到第 5 位
+  if (!candidates.slice(0, KEEP).some(it => it.source === BLOG_SOURCE)) {
+    const b = all.find(it => it.source === BLOG_SOURCE);
+    if (b) candidates = [...candidates.slice(0, KEEP - 1), b, ...candidates.slice(KEEP - 1)];
+  }
 
   const list = [];
   for (const it of candidates) {
