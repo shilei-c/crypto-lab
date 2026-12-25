@@ -6,52 +6,40 @@ permissions:
 jobs:
   p:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - name: probe
         run: |
           node -e '
           const UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
-          const urls=[
-            "https://twiiit.com/Coredao_Org/rss",
-            "https://nitter.poast.org/Coredao_Org/rss",
-            "https://nitter.privacydev.net/Coredao_Org/rss",
-            "https://nitter.tiekoetter.com/Coredao_Org/rss",
-            "https://lightbrd.com/Coredao_Org/rss",
-            "https://nitter.space/Coredao_Org/rss",
-            "https://rsshub.rssforever.com/twitter/user/Coredao_Org",
-            "https://hub.slarker.me/twitter/user/Coredao_Org",
-            "https://rsshub.pseudoyu.com/twitter/user/Coredao_Org",
-            "https://rss.shab.fun/twitter/user/Coredao_Org",
-            "https://api.fxtwitter.com/2/profile/Coredao_Org",
-            "https://api.fxtwitter.com/Coredao_Org"
-          ];
-          const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+          const j=(u,o={})=>fetch(u,Object.assign({headers:{"user-agent":UA,"accept":"*/*"}},o));
           (async()=>{
-            for (const u of urls){
-              let done=false;
-              for (let k=0;k<2 && !done;k++){
-                const t=Date.now();
-                try{
-                  const r=await fetch(u,{headers:{"user-agent":UA,"accept":"*/*"},redirect:"follow",signal:AbortSignal.timeout(25000)});
-                  const b=await r.text();
-                  console.log("---- "+u+"  [try"+(k+1)+"]");
-                  console.log("status",r.status,"bytes",b.length,"ms",Date.now()-t, "items", (b.match(/<item[\s>]/g)||[]).length, "hasCoredao", /Coredao_Org|coredao/i.test(b));
-                  console.log(b.slice(0,300).replace(/\s+/g," "));
-                  done=true;
-                }catch(e){ console.log("---- "+u+"  [try"+(k+1)+"]"); console.log("ERR", e.name, e.message); }
-                if(!done) await sleep(8000);
-              }
+            // 1) nitter 实例清单
+            let md="";
+            for (const u of ["https://raw.githubusercontent.com/wiki/zedeus/nitter/Instances.md",
+                             "https://raw.githubusercontent.com/zedeus/nitter/master/README.md"]){
+              try{ const r=await j(u); if(r.ok){ md=await r.text(); console.log("WIKI",u,md.length); break; } }catch(e){ console.log("WIKI ERR",u,e.message); }
             }
-            // syndication 单独多试几次
-            for (let i=0;i<4;i++){
+            const hosts=[...new Set((md.match(/https?:\/\/[a-z0-9.-]+\.[a-z]{2,}/gi)||[]).map(s=>s.replace(/https?:\/\//,"").replace(/\/.*$/,"")).filter(h=>!/(github|githubusercontent|matrix|twitter|x\.com|paypal|opencollective|liberapay|nitter\.net$)/i.test(h)))];
+            console.log("HOSTS", hosts.length, hosts.slice(0,40).join(","));
+            const ok=[];
+            for (const h of hosts.slice(0,40)){
+              const u="https://"+h+"/Coredao_Org/rss";
               try{
-                const r=await fetch("https://syndication.twitter.com/srv/timeline-profile/screen-name/Coredao_Org",{headers:{"user-agent":UA,"accept":"text/html"},signal:AbortSignal.timeout(25000)});
+                const r=await j(u,{signal:AbortSignal.timeout(9000)});
                 const b=await r.text();
-                console.log("---- syndication try"+(i+1), r.status, b.length, /__NEXT_DATA__/.test(b));
-                if(r.ok && b.length>3000){ console.log(b.slice(0,300).replace(/\s+/g," ")); break; }
-              }catch(e){ console.log("---- syndication try"+(i+1),"ERR",e.message); }
-              await sleep(15000);
+                const items=(b.match(/<item[\s>]/g)||[]).length;
+                console.log("TRY", h, r.status, b.length, "items", items);
+                if(r.ok && items>0) ok.push(u);
+              }catch(e){ console.log("TRY", h, "ERR", e.name); }
+            }
+            console.log("GOOD_NITTER", JSON.stringify(ok));
+            // 2) 其他镜像
+            for (const u of ["https://twstalker.com/Coredao_Org","https://www.sotwe.com/Coredao_Org",
+                             "https://coredao.org/api/news/get-news?pageSize=2&page=1",
+                             "https://coredao.org/api/news/get-news-topics"]){
+              try{ const r=await j(u,{signal:AbortSignal.timeout(15000)}); const b=await r.text();
+                console.log("MIRROR", u, r.status, b.length, b.slice(0,160).replace(/\s+/g," ")); }catch(e){ console.log("MIRROR", u, "ERR", e.name); }
             }
           })();
           '
