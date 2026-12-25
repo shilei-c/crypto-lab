@@ -425,7 +425,7 @@ async function translate(text) {
   const out = [];
   for (const c of chunks(t)) {
     let r = await engineOne(c);
-    if (!r) { await sleep(1500); r = await engineOne(c); }   // 引擎偶发 429，退避再试一次
+    for (let k = 0; !r && k < 2; k++) { await sleep(3000 * (k + 1)); r = await engineOne(c); }  // 引擎偶发 429，退避重试
     if (!r) return null;
     out.push(r);
     await sleep(250);
@@ -580,6 +580,13 @@ async function main() {
 
   let prev = null;
   try { prev = JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch { }
+  const hasX = list.some(it => it.source === X_SOURCE);
+  const prevHasX = prev && (prev.items || []).some(it => it.source === X_SOURCE);
+  const prevFresh = prev && (Date.now() / 1000 - (prev.updatedAt || 0)) < 36 * 3600;
+  if (!hasX && prevHasX && prevFresh) {
+    console.log('本次没拿到官方 X 原帖，保留上一版（含 X），避免卡片频繁抖动');
+    return;
+  }
   if (list.length < 3) {
     if (prev && (prev.items || []).length) { console.log('TOO_FEW(' + list.length + ') 保留上一版，共', prev.items.length, '条'); return; }
     console.log('NO_ITEMS');
