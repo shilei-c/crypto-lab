@@ -1,0 +1,36 @@
+name: _probe_x
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: probe
+        run: |
+          node -e '
+          const UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+          const urls=[
+            "https://coredao.org/api/news/get-news?pageSize=3&page=1",
+            "https://syndication.twitter.com/srv/timeline-profile/screen-name/Coredao_Org",
+            "https://cdn.syndication.twimg.com/timeline/profile?screen_name=Coredao_Org&dnt=false",
+            "https://rsshub.app/twitter/user/Coredao_Org",
+            "https://nitter.net/Coredao_Org/rss",
+            "https://api.fxtwitter.com/Coredao_Org",
+            "https://xcancel.com/Coredao_Org/rss"
+          ];
+          (async()=>{
+            for (const u of urls){
+              const t=Date.now();
+              try{
+                const r=await fetch(u,{headers:{"user-agent":UA,"accept":"*/*"},redirect:"follow",signal:AbortSignal.timeout(25000)});
+                const b=await r.text();
+                console.log("---- "+u);
+                console.log("status",r.status,"bytes",b.length,"ms",Date.now()-t);
+                console.log(b.slice(0,400).replace(/\s+/g," "));
+              }catch(e){ console.log("---- "+u); console.log("ERR", e.name, e.message); }
+            }
+          })();
+          '
