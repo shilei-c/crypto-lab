@@ -1,14 +1,16 @@
 {
-  "updatedAt": 1798181151,
+  "updatedAt": 1798181391,
   "sources": {
-    "官方X": 19,
-    "官方博客": 12,
+    "官方X": 5,
+    "官方博客": 0,
     "媒体补充": 0,
+    "候选X": 19,
+    "候选博客": 12,
     "X通道": "syndication"
   },
   "items": [
     {
-      "title": "Core已实现完全去中心化。每个Core验证者都在运行……",
+      "title": "Core 已实现完全去中心化。每个 Core 验证者都在运行……",
       "titleEn": "Core has achieved full decentralization. Every Core validator is run…",
       "url": "https://x.com/Coredao_Org/status/2129026970847461388",
       "source": "Core DAO 官方 X",
@@ -17,7 +19,7 @@
       "date": "2026-12-05",
       "publishedAt": "2026-12-05T01:35:59.000Z",
       "body": [
-        "Core已实现完全去中心化。每个Core验证者都由社区运营，区块的生成完全由独立方掌控。自加密货币诞生之初以来，像这样的去中心化实属罕见。Core现在完全由其社区端到端运营。"
+        "Core已实现完全去中心化。每个Core验证者都由社区运营，区块的生成完全由独立方掌控。自加密货币诞生之初以来，像这样的去中心化是罕见的。Core现在完全由其社区端到端运营。继续前进。"
       ]
     },
     {
@@ -34,7 +36,7 @@
       ]
     },
     {
-      "title": "Core即将进入下一阶段的去中心化。自DAO……",
+      "title": "Core即将进入下一个去中心化阶段。自DAO……",
       "titleEn": "Core is entering its next phase of decentralization. Since the DAO b…",
       "url": "https://x.com/Coredao_Org/status/2115137028765741120",
       "source": "Core DAO 官方 X",
@@ -43,11 +45,11 @@
       "date": "2026-10-27",
       "publishedAt": "2026-10-27T17:42:19.000Z",
       "body": [
-        "Core即将进入下一阶段的去中心化。自DAO开始将区块生产角色移交给独立验证者以来，网络在整个过渡期间一直保持零宕机运行。自第一个区块以来，去中心化一直是Core的指导原则。"
+        "Core即将进入下一阶段的去中心化。自DAO开始将区块生成角色移交给独立验证者以来，网络在整个过渡期间一直保持零宕机运行。去中心化自第一个区块起就一直是Core的指导原则。"
       ]
     },
     {
-      "title": "Core正在朝着去中心化迈出新的一步。自2023年以来，DA……",
+      "title": "Core 正在朝着去中心化迈出新的一步。自 2023 年以来，DA……",
       "titleEn": "Core is taking another step towards decentralization. Since 2023, DA…",
       "url": "https://x.com/Coredao_Org/status/2105427961314972065",
       "source": "Core DAO 官方 X",
@@ -56,7 +58,7 @@
       "date": "2026-09-30",
       "publishedAt": "2026-09-30T22:41:57.000Z",
       "body": [
-        "Core 正在朝着去中心化迈出新的一步。自 2023 年以来，由 DAO 运营的验证者帮助保持了区块的流动，独立运营商的加入和参与加强了网络。这些验证者共同支持了多年不间断的区块生成。"
+        "Core 正在朝着去中心化迈出新的一步。自 2023 年以来，由 DAO 运营的验证者帮助保持了区块的流动，独立运营商加入并加强了网络。这些验证者共同支持了多年不间断的区块生成。在"
       ]
     },
     {
