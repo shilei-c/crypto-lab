@@ -580,9 +580,18 @@ async function main() {
     console.log('NO_ITEMS');
     return;
   }
+  const cnt = { 官方X: 0, 官方博客: 0, 媒体补充: 0 };
+  for (const it of list) {
+    if (it.source === X_SOURCE) cnt.官方X++;
+    else if (it.source === BLOG_SOURCE) cnt.官方博客++;
+    else cnt.媒体补充++;
+  }
   const out = {
     updatedAt: Math.floor(Date.now() / 1000),
-    sources: { 官方X: stat.x, 官方博客: stat.blog, 媒体补充: stat.media, X通道: stat.xHow || '-' },
+    sources: {
+      官方X: cnt.官方X, 官方博客: cnt.官方博客, 媒体补充: cnt.媒体补充,
+      候选X: stat.x, 候选博客: stat.blog, X通道: stat.xHow || '-'
+    },
     items: list
   };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });

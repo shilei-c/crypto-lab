@@ -69,8 +69,8 @@
       var sm = (d && d.sources) || null;
       if (sm) {
         var parts = [];
-        if (sm['官方X'] != null) parts.push('官方 X ' + sm['官方X'] + ' 条');
-        if (sm['官方博客'] != null) parts.push('官方博客 ' + sm['官方博客'] + ' 条');
+        if (sm['官方X'] != null) parts.push('官方 X ' + sm['官方X'] + ' 条' + (sm['候选X'] ? '（候选 ' + sm['候选X'] + '）' : ''));
+        if (sm['官方博客'] != null) parts.push('官方博客 ' + sm['官方博客'] + ' 条' + (sm['候选博客'] ? '（候选 ' + sm['候选博客'] + '）' : ''));
         if (sm['媒体补充']) parts.push('媒体补充 ' + sm['媒体补充'] + ' 条');
         if (parts.length) html += '<div class="foot-note" style="border-top:0;margin-top:2px">本条列表来源：' + parts.join(' · ') +
           (/blocked/.test(sm['X通道'] || '') ? '（X 通道被平台限流，未取到原帖）' : '') + '</div>';
