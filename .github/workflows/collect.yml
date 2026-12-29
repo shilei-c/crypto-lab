@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # 每轮推送后要主动触发一次 Pages 部署
 
 concurrency:
   group: collect
@@ -41,6 +42,7 @@ jobs:
           FORCE_CANDLES: "1"
           IN_ROUNDS: ${{ inputs.rounds }}
           IN_FULL: ${{ inputs.full }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -u
           git config user.name "okx-collector"
@@ -66,6 +68,9 @@ jobs:
                 echo "push retry $k"; sleep 5
               done
               [ "$ok" = "1" ] || echo "::warning::本轮推送失败，下一轮继续"
+              # GITHUB_TOKEN 的提交不会触发 push 事件，且本 job 要连跑 5 小时，
+              # 只能每轮主动触发一次 Pages 部署，页面才会跟着刷新
+              gh workflow run deploy.yml --ref main || echo "::warning::触发部署失败，下一轮再试"
             fi
             [ "$i" = "$ROUNDS" ] && break
             sleep 660
