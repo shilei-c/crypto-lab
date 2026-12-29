@@ -2,8 +2,9 @@ name: Collect OKX market data
 
 on:
   schedule:
-    # 原生定时只保留 30 分钟一次；15 分钟的节奏由 Cloudflare 心跳(gh-heartbeat)错峰补齐，
-    # 两条链路叠加后最旧数据不超过 15 分钟，同时把 Pages 构建压在每小时 10 次以内
+    # GitHub 对公开仓库的 cron 限流严重（实测 */30 一天只落地 3~6 次），
+    # 因此不再依赖 cron 密度：每次被调度起来就在同一个 job 里连续采 5 小时左右，
+    # 几次调度叠加即可覆盖全天；原先的 Cloudflare 心跳(workflow_dispatch)已于 12-18 停摆，不再依赖它
     - cron: "*/30 * * * *"
   workflow_dispatch:
     inputs:
@@ -11,6 +12,10 @@ on:
         description: "全量回补 12 个月 K 线"
         type: boolean
         default: false
+      rounds:
+        description: "本轮采集轮数（留空=默认 28 轮≈5 小时；测试填 1）"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -22,7 +27,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v6
 
@@ -30,33 +35,41 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Collect from OKX
+      # 一个 job 内循环采集：每轮 11 分钟，默认 28 轮 ≈ 5 小时
+      - name: Collect loop
         env:
           FORCE_CANDLES: "1"
-        run: node deploy/collect.mjs ${{ inputs.full && '--full' || '' }}
-
-      # 用 GITHUB_TOKEN 推送不会触发 push 工作流，所以由 deploy.yml 监听本任务完成后再发布
-      - name: Commit data
+          IN_ROUNDS: ${{ inputs.rounds }}
+          IN_FULL: ${{ inputs.full }}
         run: |
-          set -e
+          set -u
           git config user.name "okx-collector"
           git config user.email "okx-collector@users.noreply.github.com"
-          git add data
-          if git diff --staged --quiet; then
-            echo "no data change"
-            exit 0
-          fi
-          git commit -m "data: 行情刷新 $(date -u +%Y-%m-%dT%H:%MZ)"
-          # 定时与心跳可能同时进来，push 前先 rebase，失败重试，避免 non-fast-forward
-          for i in 1 2 3 4 5; do
-            if git pull --rebase --autostash origin main && git push; then
-              echo "pushed on attempt $i"
-              exit 0
+          ROUNDS="${IN_ROUNDS:-28}"
+          case "$ROUNDS" in ''|*[!0-9]*) ROUNDS=28 ;; esac
+          echo "计划采集 $ROUNDS 轮"
+          for i in $(seq 1 "$ROUNDS"); do
+            echo "===== round $i/$ROUNDS  $(date -u +%Y-%m-%dT%H:%MZ)"
+            if [ "${IN_FULL:-false}" = "true" ]; then
+              node deploy/collect.mjs --full || echo "collect failed, continue"
+            else
+              node deploy/collect.mjs || echo "collect failed, continue"
             fi
-            echo "push retry $i"
-            sleep 5
+            git add data
+            if git diff --staged --quiet; then
+              echo "no data change"
+            else
+              git commit -m "data: 行情刷新 $(date -u +%Y-%m-%dT%H:%MZ)"
+              ok=0
+              for k in 1 2 3 4 5; do
+                if git pull --rebase --autostash origin main && git push; then ok=1; break; fi
+                echo "push retry $k"; sleep 5
+              done
+              [ "$ok" = "1" ] || echo "::warning::本轮推送失败，下一轮继续"
+            fi
+            [ "$i" = "$ROUNDS" ] && break
+            sleep 660
           done
-          exit 1
 
       # 兜底：K 线一旦滞后就主动把任务置红（数据已经提交，部署照常），
       # 避免再次出现「任务每天成功、栏目却停在半个月前」这种静默故障
