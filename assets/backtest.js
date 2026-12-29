@@ -388,6 +388,9 @@
        ② 日线收盘价站上日线 EMA21，且日线 EMA21 不下行
        ③ 金叉当根成交量 ≥ 前 20 根 4H 均量 × 1.3
        ④ 再入场闸门：距上次卖出 ≥ 16 根 4H，且（RSI14 回落至 55 以下 或 收盘站上 EMA21 满 2 根）
+       ⑤ 漏单补入（v3）：若金叉恰好发生在冷却期内，不丢弃——记下“待补入”，冷却一结束、
+          4H 收盘仍在 EMA8 上方且 EMA8>EMA21、补入当根成交量 ≥ 前 20 根均量 ×1.5，
+          按同一风险仓位补进一次（每轮趋势最多补一次），避免“冷却吃掉唯一金叉 → 整段行情归零”
      仓位：min(100%, 8% ÷ (2.2×ATR14 ÷ 价格))，单笔风险敞口 ≤ 总资金 8%
      离场（任一，4H 收盘确认，下一根开盘成交）：
        死叉 / RSI14>88 / 收盘跌破 均价−2.2×ATR / 收盘跌破 持仓期最高收盘×(1−max(12%, 2.2×ATR÷最高价))
@@ -404,11 +407,19 @@
     var closes = candles.map(function (c) { return c.c; });
     var ef = ema(closes, 8), es = ema(closes, 21), rs = rsi(closes, 14);
     var atr = atrCalc(candles, 14);
+    // 前 20 根 4H 均量，供“漏单补入”的量能确认
+    var volma = new Array(n).fill(null);
+    for (var k = 20; k < n; k++) {
+      var vs = 0;
+      for (var j = k - 20; j < k; j++) vs += (candles[j].v || 0);
+      volma[k] = vs / 20;
+    }
 
     var eq = new Float64Array(n);
     var trades = [];
     var cash = capital, pos = 0, avg = 0, stopLine = 0, peakClose = 0;
     var cd = 0, halfDone = false, aboveCnt = 0, pending = null, tpDone = false;
+    var qArm = 0, qBar = 0;   // 冷却期内金叉“排队待补入”
 
     for (var i = 0; i < n; i++) {
       var op = candles[i].o || candles[i].c;
@@ -480,10 +491,25 @@
         } else {
           var golden = ef[i - 1] !== null && es[i - 1] !== null && ef[i - 1] <= es[i - 1] && ef[i] > es[i];
           var gate = cd === 0 && (rs[i] < RSI_RE || aboveCnt >= ABOVE_BARS);
+          /* ⑤ 漏单补入：金叉落在冷却期内先排队，冷却结束后趋势仍完好就补一次 */
+          if (golden && cd > 0) { qArm = 1; qBar = 0; }
+          if (qArm) {
+            qBar++;
+            if (es[i] !== null && ef[i] < es[i]) { qArm = 0; qBar = 0; }   // 趋势破了，作废
+          }
           if (golden && rs[i] !== null && rs[i] < RSI_IN && gate && atr[i] !== null) {
             var unitRisk = AT * atr[i] / closes[i];      // 每 1 元仓位的风险比例
             var frac = unitRisk > 0 ? Math.min(1, RISK / unitRisk) : 1;
             pending = { type: 'buy', notional: cash * frac, atr: atr[i], peak0: closes[i], reason: 'golden' };
+            qArm = 0; qBar = 0;
+          } else if (qArm && cd === 0 && qBar >= 2 && atr[i] !== null &&
+                     es[i] !== null && ef[i] > es[i] && closes[i] > ef[i] &&
+                     rs[i] !== null && rs[i] < 78 &&
+                     volma[i] && (candles[i].v || 0) >= volma[i] * 1.5) {
+            var unitRisk2 = AT * atr[i] / closes[i];
+            var frac2 = unitRisk2 > 0 ? Math.min(1, RISK / unitRisk2) : 1;
+            pending = { type: 'buy', notional: cash * frac2, atr: atr[i], peak0: closes[i], reason: 'topup' };
+            qArm = 0; qBar = 0;
           }
         }
       }
@@ -500,8 +526,8 @@
       desc: '区间首根开盘全仓买入、一直持有到期末，作为对照基准。' },
     /* 唯一在跑的策略：自适应仓位版（sim 走独立撮合，支持分批减仓与棘轮止损） */
     { id: 'guard_8_21', name: '攻守兼备 8/21', family: '趋势', tag: '趋势', sim: simGuard,
-      params: 'EMA8/21 金叉 · RSI<72 · 2.6ATR/12% 棘轮止损 · 12% 风险仓位 · 4ATR 减半止盈',
-      desc: '入场：4H 收盘 EMA8 上穿 EMA21 且 RSI14<72（不设量能与日线趋势门槛），仓位=min(100%, 12%÷(2.6×ATR14÷价格))、单笔风险≤总资金 12%。离场：死叉 / RSI14>84 / 收盘跌破均价−2.6ATR / 收盘跌破持仓期最高收盘×(1−max(12%,2.6ATR÷最高价))，任一即清仓；浮盈>20% 后移动止损收紧至 10%；浮盈达 4×ATR 先减半仓止盈，剩余仓位继续跟随。卖出后冷却 16 根 4H，且 RSI14<55 或收盘站上 EMA21 满 1 根才可再入场；止损入场即锁定、只上移不下移，全程只认 4H 收盘价。' }
+      params: 'EMA8/21 金叉 · RSI<72 · 2.6ATR/12% 棘轮止损 · 12% 风险仓位 · 4ATR 减半止盈 · 冷却期金叉补入',
+      desc: '入场：4H 收盘 EMA8 上穿 EMA21 且 RSI14<72（不设量能与日线趋势门槛），仓位=min(100%, 12%÷(2.6×ATR14÷价格))、单笔风险≤总资金 12%。漏单补入：若金叉正好落在卖出后的冷却期内，信号不丢弃，冷却一结束且 4H 收盘仍在 EMA8 上方、EMA8>EMA21、补入当根成交量≥前 20 根均量×1.5，就按同一风险仓位补进一次（每轮趋势最多补一次），避免“冷却吃掉唯一金叉、整段行情归零”。离场：死叉 / RSI14>84 / 收盘跌破均价−2.6ATR / 收盘跌破持仓期最高收盘×(1−max(12%,2.6ATR÷最高价))，任一即清仓；浮盈>20% 后移动止损收紧至 10%；浮盈达 4×ATR 先减半仓止盈，剩余仓位继续跟随。卖出后冷却 16 根 4H，且 RSI14<55 或收盘站上 EMA21 满 1 根才可再入场；止损入场即锁定、只上移不下移，全程只认 4H 收盘价。' }
   ];
 
   /* ================= 撮合引擎 ================= */
