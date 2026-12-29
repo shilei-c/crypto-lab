@@ -67,19 +67,22 @@
       });
       html += '</ul>';
       var sm = (d && d.sources) || null;
+      var staleH = d.updatedAt ? (Date.now() / 1000 - d.updatedAt) / 3600 : 0;
       if (sm) {
         var parts = [];
         if (sm['官方X'] != null) parts.push('官方 X ' + sm['官方X'] + ' 条' + (sm['候选X'] ? '（候选 ' + sm['候选X'] + '）' : ''));
         if (sm['官方博客'] != null) parts.push('官方博客 ' + sm['官方博客'] + ' 条' + (sm['候选博客'] ? '（候选 ' + sm['候选博客'] + '）' : ''));
         if (sm['媒体补充']) parts.push('媒体补充 ' + sm['媒体补充'] + ' 条');
         if (parts.length) html += '<div class="foot-note" style="border-top:0;margin-top:2px">本条列表来源：' + parts.join(' · ') +
-          (/blocked/.test(sm['X通道'] || '') ? '（X 通道被平台限流，未取到原帖）' : '') + '</div>';
+          (/blocked/.test(sm['X通道'] || '') ? '（X 通道被平台限流，未取到原帖）' : '') +
+          (staleH > 30 ? '（近 ' + Math.round(staleH / 24) + ' 天未取到新帖，沿用上次成功抓取的版本）' : '') + '</div>';
       }
       card.innerHTML = html;
       if (sub && d.updatedAt) {
         var t = new Date(d.updatedAt * 1000);
         sub.textContent = '官方博客 + 官方 X · 每天 03:00 更新 · 最多 5 条，旧的自动清除 · 全文中文、点开就地阅读 · 上次刷新 ' +
-          (t.getMonth() + 1) + '/' + t.getDate() + ' ' + pad(t.getHours()) + ':' + pad(t.getMinutes());
+          (t.getMonth() + 1) + '/' + t.getDate() + ' ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) +
+          (staleH > 30 ? '（近 ' + Math.round(staleH / 24) + ' 天无新帖，沿用上一版）' : '');
       }
     })
     .catch(function () {
