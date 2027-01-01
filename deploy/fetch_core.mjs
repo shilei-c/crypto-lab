@@ -151,7 +151,7 @@ async function main() {
   const due = {};
   MODULES.forEach((m, i) => {
     const last = mods[m] && mods[m].updatedAt ? mods[m].updatedAt : 0;
-    const old = (t0 - last) >= 20 * 3600;
+    const old = (t0 - last) >= 12 * 3600;   // 阈值 12h：每个栏目在自己的 6 小时时段里只跑一次
     // 错峰：每个栏目固定在自己的 4 小时时段内更新（0-3、3-7、…按北京时间整点分区）
     const slotOk = Math.floor(hourCN / 6) === i;
     due[m] = bootstrap || (old && slotOk) || (old && (t0 - last) > 30 * 3600);

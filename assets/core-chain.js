@@ -31,7 +31,7 @@
     var W = 340, H = 84, P = 8, n = pts.length;
     var vals = pts.map(function (p) { return p[1]; });
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
-    if (ref) { lo = Math.min(lo, ref * 0.9); hi = Math.max(hi, ref); }
+    if (ref) { lo = Math.min(lo, ref * 0.9); hi = Math.max(hi, ref * 1.03); }
     if (hi === lo) { hi = lo + Math.max(1, Math.abs(lo) * 0.02); }
     var x = function (i) { return n === 1 ? W / 2 : P + i * (W - P * 2) / (n - 1); };
     var y = function (v) { return H - P - (v - lo) / (hi - lo) * (H - P * 2); };
