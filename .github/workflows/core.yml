@@ -1,0 +1,63 @@
+name: Collect CORE onchain cards
+
+on:
+  schedule:
+    # 每小时醒一次，脚本自己判断「哪个栏目到了它的时段」——四个栏目各占一个 6 小时分区，
+    # 因此天然错峰、每天各自只更新一次；GitHub 对公开仓库限流时也能靠多次调度补齐
+    - cron: "18 * * * *"
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: "回补天数（留空=只更新当日；填 120 重建历史）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: core-cards
+  cancel-in-progress: false
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "20"
+
+      - name: Fetch CORE cards
+        env:
+          IN_BACKFILL: ${{ inputs.backfill }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -u
+          if [ -n "${IN_BACKFILL:-}" ]; then
+            node deploy/fetch_core.mjs data/core_chain.json --backfill="${IN_BACKFILL}"
+          else
+            node deploy/fetch_core.mjs data/core_chain.json
+          fi
+
+      - name: Commit & deploy
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -u
+          git config user.name "core-collector"
+          git config user.email "core-collector@users.noreply.github.com"
+          git add data/core_chain.json
+          if git diff --staged --quiet; then
+            echo "无变化（未到更新时段或数据一致）"
+            exit 0
+          fi
+          git commit -m "data: CORE 链上四表刷新 $(date -u +%Y-%m-%dT%H:%MZ)"
+          for k in 1 2 3 4 5; do
+            if git pull --rebase --autostash origin main && git push; then break; fi
+            echo "push retry $k"; sleep 5
+          done
+          gh workflow run deploy.yml --ref main || echo "::warning::触发部署失败"
